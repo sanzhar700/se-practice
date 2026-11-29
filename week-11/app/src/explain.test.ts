@@ -33,6 +33,10 @@ describe('explainAvailability', () => {
   test('E7 F3: room label longer than 60 characters is rejected', async () => {
     await expect(explainAvailability({ ...available, roomLabel: 'x'.repeat(61) })).rejects.toThrow('roomLabel');
   });
+  test('V2 F3: 24:00 is valid only as an end time', async () => {
+    await expect(explainAvailability({ ...available, start: '24:00' })).rejects.toThrow('start and end');
+    await expect(explainAvailability({ ...available, start: '23:00', end: '24:00' })).resolves.toHaveProperty('explanation', 'Fictional Room 1 is available from 23:00 to 24:00.');
+  });
   test('E8 F4: a never-resolving adapter times out into the fallback', async () => {
     const never = () => new Promise<never>(() => {});
     await expect(explainAvailability(available, never, 5)).resolves.toEqual({ explanation: 'Fictional Room 1 is available from 11:00 to 12:00.' });

@@ -15,7 +15,8 @@ export const SYSTEM_INSTRUCTION =
   'Explain only the supplied deterministic result in one short sentence. Do not add bookings, facts, or times. Never change availability.';
 
 const reasonCodes: AvailabilityReason[] = ['invalid_time', 'past_time', 'too_long', 'room_blocked', 'overlap', 'available'];
-const validTime = (value: string) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value) || value === '24:00';
+const validStartTime = (value: string) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+const validEndTime = (value: string) => validStartTime(value) || value === '24:00';
 
 function expected(input: ExplanationInput): string {
   const room = input.roomLabel.trim();
@@ -32,7 +33,7 @@ function expected(input: ExplanationInput): string {
 function validateInput(input: ExplanationInput): void {
   if (!input || typeof input !== 'object') throw new TypeError('Input must be an object');
   if (typeof input.roomLabel !== 'string' || input.roomLabel.trim().length < 1 || input.roomLabel.trim().length > 60 || /[\r\n]/.test(input.roomLabel)) throw new TypeError('roomLabel must be 1–60 trimmed characters');
-  if (typeof input.start !== 'string' || !validTime(input.start) || typeof input.end !== 'string' || !validTime(input.end)) throw new TypeError('start and end must be HH:MM');
+  if (typeof input.start !== 'string' || !validStartTime(input.start) || typeof input.end !== 'string' || !validEndTime(input.end)) throw new TypeError('start and end must be HH:MM');
   if (typeof input.isAvailable !== 'boolean' || !reasonCodes.includes(input.reasonCode)) throw new TypeError('Invalid availability result');
   if (input.isAvailable !== (input.reasonCode === 'available')) throw new TypeError('reasonCode contradicts isAvailable');
 }
