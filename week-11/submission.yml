@@ -1,0 +1,58 @@
+schema: 1
+week: "11"
+
+student:
+  name: Sanzhar Sansyzbayev
+  student_id: 24B030314
+  github: sanzhar700
+
+assistant:
+  tool: Codex desktop chat
+  model: not displayed
+  environment: chat
+
+reviewer:
+  tool: Codex desktop chat (self-inspection; no separate reviewer)
+  model: not displayed
+  same_model_as_builder: yes
+
+project:
+  starting_point: week-10
+  baseline_commit: cffa807
+  language: ts
+  vitest: 2.1.9
+
+feature:
+  adapter: mock
+  timeout_ms: 1000
+  prompt_chosen: A
+
+counts:
+  tests_baseline: 20
+  tests_final: 32
+  cases_run: 9
+  findings_verified: 3
+  findings_confirmed: 3
+
+decision:
+  fixed: [V2, V3]
+  demo_ready: no
+
+checker:
+  pass: 21
+  fail: 4
+  error: 2
+  commit: 336987e
+  known_fails: [E1, E2, L6, L7, L8, L12]
+
+review_findings:
+  - "V1: explainAvailability accepted available for a reversed time range; regression test now rejects it."
+  - "V2: explainAvailability accepted 24:00 as a start; regression test restricts 24:00 to an end."
+  - "V3: App.tsx selected a room ID absent from ROOMS and crashed at startup; default now selects fictional-1."
+
+honesty:
+  changes_reviewed_by_me: yes
+  no_key_in_browser: yes
+  review_was_read_only: no
+  outputs_unedited: yes
+  ai_usage_disclosed: yes
