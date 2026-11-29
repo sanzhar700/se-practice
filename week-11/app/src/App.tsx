@@ -14,7 +14,7 @@ const toMinutes = (value: string) => {
 const fmt = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
 export default function App() {
-  const [roomId, setRoomId] = useState('a101');
+  const [roomId, setRoomId] = useState('fictional-1');
   const [now, setNow] = useState('09:00');
   const [blocked, setBlocked] = useState(false);
   const [start, setStart] = useState('11:00');
@@ -65,7 +65,7 @@ export default function App() {
       : mockAdapter;
     const response = await explainAvailability({
       roomLabel: room.name,
-      start: endOfDay ? start : start,
+      start,
       end: endOfDay ? '24:00' : end,
       isAvailable: result,
       reasonCode,
