@@ -42,7 +42,7 @@ checker:
   pass: 21
   fail: 4
   error: 2
-  commit: 1218620
+  commit: 336987e
   known_fails: [E1, E2, L6, L7, L8, L12]
 
 review_findings:
