@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { canBook } from './booking';
+import { availabilityReason, canBook } from './booking';
+import { explainAvailability, mockAdapter } from './explain';
 import { ROOMS } from './rooms';
 
 // Starter for students with no Week 06 project. The availability decision lives INSIDE this
@@ -21,11 +22,21 @@ export default function App() {
   const [endOfDay, setEndOfDay] = useState(false);
   const [result, setResult] = useState<boolean | null>(null);
   const [error, setError] = useState('');
+  const [explanation, setExplanation] = useState('');
+  const [explaining, setExplaining] = useState(false);
+  const [simulateFailure, setSimulateFailure] = useState(false);
 
   const room = ROOMS.find(r => r.id === roomId)!;
 
+  function invalidateDecision() {
+    setResult(null);
+    setError('');
+    setExplanation('');
+  }
+
   function check() {
     setResult(null);
+    setExplanation('');
     if (!start || !now || (!end && !endOfDay)) {
       setError('Fill in the current time, the start and the end.');
       return;
@@ -43,26 +54,49 @@ export default function App() {
     setResult(ok);
   }
 
+  async function explain() {
+    if (result === null || error) return;
+    setExplaining(true);
+    const s = toMinutes(start);
+    const e = endOfDay ? 1440 : toMinutes(end);
+    const reasonCode = availabilityReason({ start: s, end: e, now: toMinutes(now), blocked, bookings: room.bookings });
+    const adapter = simulateFailure
+      ? async () => { throw new Error('Simulated adapter failure'); }
+      : mockAdapter;
+    const response = await explainAvailability({
+      roomLabel: room.name,
+      start: endOfDay ? start : start,
+      end: endOfDay ? '24:00' : end,
+      isAvailable: result,
+      reasonCode,
+    }, adapter);
+    setExplanation(response.explanation);
+    setExplaining(false);
+  }
+
   return (
     <main className="page">
       <h1>Smart Campus Room Availability</h1>
       <div className="row">
         <label>Room
-          <select value={roomId} onChange={e => setRoomId(e.target.value)}>
+          <select value={roomId} onChange={e => { invalidateDecision(); setRoomId(e.target.value); }}>
             {ROOMS.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>
         </label>
-        <label>Current time<input type="time" value={now} onChange={e => setNow(e.target.value)} /></label>
-        <label>Start<input type="time" value={start} onChange={e => setStart(e.target.value)} /></label>
-        <label>End<input type="time" value={end} disabled={endOfDay} onChange={e => setEnd(e.target.value)} /></label>
-        <label className="inline"><input type="checkbox" checked={endOfDay} onChange={e => setEndOfDay(e.target.checked)} /> Ends at 24:00</label>
-        <label className="inline"><input type="checkbox" checked={blocked} onChange={e => setBlocked(e.target.checked)} /> Room blocked</label>
+        <label>Current time<input type="time" value={now} onChange={e => { invalidateDecision(); setNow(e.target.value); }} /></label>
+        <label>Start<input type="time" value={start} onChange={e => { invalidateDecision(); setStart(e.target.value); }} /></label>
+        <label>End<input type="time" value={end} disabled={endOfDay} onChange={e => { invalidateDecision(); setEnd(e.target.value); }} /></label>
+        <label className="inline"><input type="checkbox" checked={endOfDay} onChange={e => { invalidateDecision(); setEndOfDay(e.target.checked); }} /> Ends at 24:00</label>
+        <label className="inline"><input type="checkbox" checked={blocked} onChange={e => { invalidateDecision(); setBlocked(e.target.checked); }} /> Room blocked</label>
       </div>
       <button onClick={check}>Check availability</button>
       {error && <p className="error">{error}</p>}
       {result !== null && (
         <p className={`result ${result ? 'available' : 'unavailable'}`}>{result ? 'Available' : 'Unavailable'}</p>
       )}
+      {result !== null && !error && <button onClick={explain} disabled={explaining}>{explaining ? 'Explaining…' : 'Explain availability'}</button>}
+      {result !== null && !error && <label className="inline"><input type="checkbox" checked={simulateFailure} onChange={e => setSimulateFailure(e.target.checked)} /> Simulate explanation failure</label>}
+      {explanation && <section aria-live="polite"><strong>Generated explanation (mock), not a booking decision</strong><p>{explanation}</p></section>}
       <h2>Existing bookings</h2>
       <ul>{room.bookings.length ? room.bookings.map((b, i) => <li key={i}>{fmt(b.start)}–{fmt(b.end)}</li>) : <li>none</li>}</ul>
     </main>
