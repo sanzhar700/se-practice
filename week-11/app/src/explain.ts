@@ -36,6 +36,11 @@ function validateInput(input: ExplanationInput): void {
   if (typeof input.start !== 'string' || !validStartTime(input.start) || typeof input.end !== 'string' || !validEndTime(input.end)) throw new TypeError('start and end must be HH:MM');
   if (typeof input.isAvailable !== 'boolean' || !reasonCodes.includes(input.reasonCode)) throw new TypeError('Invalid availability result');
   if (input.isAvailable !== (input.reasonCode === 'available')) throw new TypeError('reasonCode contradicts isAvailable');
+  const startMinutes = Number(input.start.slice(0, 2)) * 60 + Number(input.start.slice(3));
+  const endMinutes = input.end === '24:00' ? 1440 : Number(input.end.slice(0, 2)) * 60 + Number(input.end.slice(3));
+  const invalidRange = startMinutes >= endMinutes;
+  if ((input.reasonCode === 'invalid_time') !== invalidRange) throw new TypeError('reasonCode contradicts the requested time range');
+  if ((input.reasonCode === 'too_long') !== (endMinutes - startMinutes > 120)) throw new TypeError('reasonCode contradicts the requested duration');
 }
 
 function validOutput(output: unknown, input: ExplanationInput): output is ExplanationOutput {
