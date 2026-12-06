@@ -113,7 +113,7 @@ Where each topic is in the file (the heading, or the line).
 
 ### 4.1 The maintainability problem
 
-<!-- One problem: the file and lines, and why it makes the code harder to change. Write below this line -->
+Draft: `project/booking.py:17-19` assumes every existing booking is a valid two-item interval. The same block both unpacks input and applies overlap logic, so changing the input contract or adding validation is not separated from the decision rule. The reproduced exception makes this a concrete robustness concern; confirm whether you agree this is the maintainability problem to discuss.
 
 ### 4.2 The pattern I evaluated
 
@@ -121,16 +121,18 @@ Candidate evaluation: Strategy would add little here because the current checker
 
 ### 4.3 My decision, before and after
 
-**Decision:** applied / not warranted
+**Decision:** not warranted (AI-drafted; student should confirm)
 
-<!-- Your decision and before/after comparison go here. No refactor has been applied yet. -->
+Before: one pure `can_book` function validates the requested interval, checks time/duration/blocked state, then loops over existing intervals using the overlap predicate. After: unchanged. Strategy would create an unnecessary policy interface for one fixed rule; Adapter has no external API to adapt. The actual input-validation risk is better handled by a small focused guard and tests in Task 7 than by forcing a named pattern. No pattern refactor has been applied.
 
 ### 4.4 The acceptance criteria still hold
 
-The real output of the same checks, run after the decision:
+The real output of the same checks, run after the decision (`python3 -m unittest -v` from `project/`):
 
 ```text
-(paste here)
+Ran 16 tests in 0.000s
+
+OK
 ```
 
 ---
@@ -183,18 +185,18 @@ At least five risks, at least two `confirmed`. **Component:** a path in `project
 
 | ID | Category | Cause → event → consequence | Component | Evidence | Status | L | I | Score | Mitigation | Owner | Verification plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 | | | | | | | | | | | |
-| R2 | | | | | | | | | | | |
-| R3 | | | | | | | | | | | |
-| R4 | | | | | | | | | | | |
-| R5 | | | | | | | | | | | |
+| R1 | correctness | Existing interval shape is unchecked → malformed pair raises → caller gets an exception instead of a boolean decision. | `project/booking.py:17-19` | Probe with `[(600,)]` raised `ValueError`. | confirmed | 2 | 2 | 4 | Validate each existing entry is a valid pair before comparing. | project maintainer | Add `test_R1_malformed_existing_interval`; show it fails before change and passes after. |
+| R2 | correctness | Existing interval order is unchecked → reversed booking is ignored → an overlapping request may be reported available. | `project/booking.py:17-19` | Probe: request `(660,720)` with `[(700,600)]` returned `True`. | confirmed | 2 | 3 | 6 | Reject or fail closed on invalid existing intervals. | project maintainer | Add `test_R2_reversed_existing_interval`; show failure before and pass after. |
+| R3 | maintainability | Only boolean outcome is returned → caller cannot identify rejection reason → future caller/UI changes may duplicate checks. | `project/booking.py:1-20` | Every reject path returns `False`; there is no current caller in project. | plausible | 1 | 1 | 1 | Keep boolean API until a caller needs reason codes. | project maintainer | Reassess when a second caller or UI needs reason-specific messaging. |
+| R4 | agent operations | No push-triggered CI → a change can be committed without automated suite feedback → regression may be found late. | `missing: CI workflow running tests on push` | No CI configuration is present in the copied project. | plausible | 2 | 2 | 4 | Add CI when the project is integrated into a hosted repository. | repository maintainer | Inspect workflow configuration and verify a test job runs on push. |
+| R5 | agent operations | No configured lint/type check → style/type issues are not automatically flagged → review effort may increase. | `missing: lint or type-check command` | `command -v ruff` returned no path; no checker configuration exists. | plausible | 2 | 1 | 2 | Select and configure a checker only if project scope warrants it. | project maintainer | Add a checker command and run it on the project. | |
 
 ### 6.2 The top two for action
 
 Two confirmed risks, highest score first, each with the evidence that justifies its score.
 
-1. **R?** —
-2. **R?** —
+1. **R2** — proposed score 6 (L2 × I3): reproduced invalid stored interval yields `True` for a booking request; impact is serious because the result can say an occupied time is available.
+2. **R1** — proposed score 4 (L2 × I2): reproduced malformed stored interval raises `ValueError`; impact is moderate because the check fails rather than returning a decision. These rankings are AI-drafted estimates for the student to review.
 
 ---
 
@@ -206,26 +208,25 @@ Two confirmed risks, highest score first, each with the evidence that justifies 
 
 | Row | What | yes / no | Evidence |
 | --- | --- | --- | --- |
-| 1a | Tests, one command | | |
-| 1b | Lint or type check | | |
-| 1c | Build or run from a clean copy | | |
-| 1d | Pinned dependencies | | |
-| 2a | README accurate | | |
-| 2b | Reproducible setup | | |
-| 2c | `AGENTS.md` with safe commands and forbidden actions | | |
-| 3a | CI | | |
-| 3b | Logging an agent can read | | |
-| 3c | Security safeguards | | |
-| 3d | Review gate before merge | | |
+| 1a | Tests, one command | yes | `project/README.md`; `python3 -m unittest -v` passed all 16 tests. |
+| 1b | Lint or type check | no | No linter/type checker configuration; `command -v ruff` found none. |
+| 1c | Build or run from a clean copy | yes | No build needed for this library; README setup is Python 3 and standard library. Unit test command works in copied project. |
+| 1d | Pinned dependencies | yes | No third-party dependencies; standard library only. |
+| 2a | README accurate | yes | `project/README.md`; documented unittest command was run successfully. |
+| 2b | Reproducible setup | yes | README says Python 3 and no installation step; tests use only standard library. |
+| 2c | `AGENTS.md` with safe commands and forbidden actions | yes | `project/AGENTS.md` has exact test/run commands and all four prohibitions. |
+| 3a | CI | no | No push-triggered workflow in the copied project. |
+| 3b | Logging an agent can read | no | Pure function returns booleans and emits no logs; tests give readable assertion output. |
+| 3c | Security safeguards | yes (limited) | Input checks exist for requested `start`, `end`, `now` and interval bounds at `booking.py:3-14`; existing interval entries are not validated. |
+| 3d | Review gate before merge | yes | `project/AGENTS.md` says no commit/push/merge/release before human review. |
 
 ### 7.2 The level and the missing evidence
 
-**Level:** (0, 1, 2 or 3 — by the 80% rule)
+**Level:** 0 (Level 1 has 3/4 yes; it requires all 4 rows under the 80% rule.)
 
 **Missing evidence for the next level:**
 
-<!-- Name the rows and what would have to exist. -->
--
+- Row 1b: a configured lint or type-check tool and a command that runs successfully. Then Level 1 would have 4/4 rows. Level 2 would additionally require a verified README and reproducible setup (currently yes) plus `AGENTS.md` (currently yes).
 
 ---
 
