@@ -16,7 +16,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Starting point (`week-11`, `week-10`, `week-08` or `new`) | week-11 |
 | Baseline commit — Part 1, step 5 | e16f6ce |
 | Code-based stack (language, framework, test runner) | React + TypeScript, Vite, Vitest|
-| Low-code builder | To be selected before the low-code build; free plan only |
+| Low-code builder | Google Sheets, one spreadsheet as the checker UI |
 | Assistant (tool) | Codex |
 | Its exact model (with its version, or `not displayed`) | not displayed |
 | Where the code build ran (Bolt.new / my computer / Codespace) | my computer (MacBook Air, Vite on localhost:5173) |
@@ -167,36 +167,33 @@ evidence/code-desktop.png shows the working T1 result at desktop width. evidence
 
 | | |
 | --- | --- |
-| Builder | |
-| Plan (must be a free one: say so) | |
-| Built-in AI used (`no`, or `yes` and for what) | |
-| Export (what is in `lowcode/`) | |
+| Builder | Google Sheets (one private spreadsheet; no form or deployed web app) |
+| Plan (must be a free one: say so) | Free Google account; no paid subscription used. |
+| Built-in AI used (no, or yes and for what) | No. Google Sheets Gemini was not used. |
+| Export (what is in lowcode/) | No local XLSX export. I tried the Sheets XLSX download; no file appeared in Downloads, and a direct export URL was blocked by this browser. lowcode/README.md records the reason and private live link. |
 
 ### 5.2 The configuration
 
 | | |
 | --- | --- |
-| Start-time control | |
-| Duration control | |
-| Room-status control | |
-| Current-time control | |
-| Bookings data (where B1 and B2 live) | |
-| Availability workflow (the rules, in order) | |
-| Expressions or scripts (paste each one) | |
+| Start-time control | Cell B5, time value; tested by typing HH:MM. |
+| Duration control | Cell B6, numeric minutes; formula rejects non-whole, zero/negative, and end-after-24:00. |
+| Room-status control | Cell B7, yes/no text input (not a native dropdown). |
+| Current-time control | Cell B4, time value; fixed to 09:00 for tests. |
+| Bookings data (where B1 and B2 live) | Static rows 11–12: B1 10:00–11:00; B2 14:00–15:00. |
+| Availability workflow (the rules, in order) | B16 checks invalid duration/end, start <= now, duration >120, blocked=yes, interval overlap with B11:C12, then available. |
+| Expressions or scripts (paste each one) | B15 = B16="available". B16 = IF(IFERROR(OR(COUNT(B4)<>1,COUNT(B5)<>1,COUNT(B6)<>1,B6<>INT(B6),B6<=0,B5+B6/1440>1),TRUE),"invalid_time",IF(B5<=B4,"past_time",IF(B6>120,"too_long",IF(B7="yes","room_blocked",IF(SUMPRODUCT((B5<C11:C12)*(B5+B6/1440>B11:B12))>0,"overlap","available"))))). B17 = IF(B16="available","Room A-101 is available from "&TEXT(B5,"hh:mm")&" to "&IF(B5+B6/1440>=1,"24:00",TEXT(B5+B6/1440,"hh:mm"))&".",IF(B16="invalid_time","Enter a valid start time and a whole duration that ends by 24:00.",IF(B16="past_time","Choose a start time later than now.",IF(B16="too_long","A booking can last at most 120 minutes.",IF(B16="room_blocked","Room A-101 is blocked.",IF(B16="overlap","The request overlaps an existing booking.","")))))) |
 
 ### 5.3 What the builder cannot implement
 
-One row per requirement it could not meet, and what you did instead. If it met them all, one row:
-`none`, and how you know.
-
 | Requirement | What I did instead |
 | --- | --- |
-| | |
+| Native time/number/form controls and enforced yes/no dropdown | Used ordinary sheet cells; formula validation handles invalid values. I typed only yes/no during cases. A typo in B7 other than yes is treated as not blocked, so the UI is less constrained than code. |
+| Interactive booking persistence or a deployed student-facing service | Not part of the sheet; it is a checker model with static bookings, not a real booking system. |
 
 ### 5.4 Incomplete, mocked or simulated
 
-<!-- Name every part of the low-code build that is not real. "None" only if true. Write below this line -->
-
+The room, bookings and current time are fictional/static. The sheet calculates availability but cannot create or persist a booking and is not deployed as an app. All eight cases were manually entered into the formula-backed sheet; these are manual checks, not an automated suite. The sheet is private to my account (General access: Restricted).
 ---
 
 ## 6. Task 5 — the identical tests
@@ -206,14 +203,14 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | 11:30, 60 min | Available, available | Available; isAvailable=true; reasonCode=available; available 11:30–12:30 | PASS | | |
-| T2 | 10:30, 60 min | Unavailable, overlap | Unavailable; isAvailable=false; reasonCode=overlap; overlaps B1 10:00–11:00 | PASS | | |
-| T3 | 11:30, 60 min, blocked=yes | Unavailable, room_blocked | Unavailable; reasonCode=room_blocked; Room A-101 is blocked | PASS | | |
-| T4 | 11:30, 0 min | Validation error, invalid_time | Unavailable; reasonCode=invalid_time; invalid-duration message shown | PASS | | |
-| T5 | 11:30, 121 min | Validation error, too_long | Unavailable; reasonCode=too_long; 120-minute limit message shown | PASS | | |
-| T6 | 08:00, 30 min | Validation error, past_time | Unavailable; reasonCode=past_time; future-start message shown | PASS | | |
-| T7 | 13:00, 60 min | Available, available | Available; reasonCode=available; 13:00–14:00 touches B2 and is allowed | PASS | | |
-| T8 | After T1–T7 | Bookings unchanged: B1 and B2 | B1 10:00–11:00 and B2 14:00–15:00 remained visible and unchanged | PASS | | |
+| T1 | 11:30, 60 min | Available, available | Available; isAvailable=true; reasonCode=available; available 11:30–12:30 | PASS | Available; reasonCode=available | PASS |
+| T2 | 10:30, 60 min | Unavailable, overlap | Unavailable; isAvailable=false; reasonCode=overlap; overlaps B1 10:00–11:00 | PASS | Unavailable; reasonCode=overlap | PASS |
+| T3 | 11:30, 60 min, blocked=yes | Unavailable, room_blocked | Unavailable; reasonCode=room_blocked; Room A-101 is blocked | PASS | Unavailable; reasonCode=room_blocked | PASS |
+| T4 | 11:30, 0 min | Validation error, invalid_time | Unavailable; reasonCode=invalid_time; invalid-duration message shown | PASS | Unavailable; reasonCode=invalid_time | PASS |
+| T5 | 11:30, 121 min | Validation error, too_long | Unavailable; reasonCode=too_long; 120-minute limit message shown | PASS | Unavailable; reasonCode=too_long | PASS |
+| T6 | 08:00, 30 min | Validation error, past_time | Unavailable; reasonCode=past_time; future-start message shown | PASS | Unavailable; reasonCode=past_time | PASS |
+| T7 | 13:00, 60 min | Available, available | Available; reasonCode=available; 13:00–14:00 touches B2 and is allowed | PASS | Available; reasonCode=available; touching B2 at 14:00 is allowed | PASS |
+| T8 | After T1–T7 | Bookings unchanged: B1 and B2 | B1 10:00–11:00 and B2 14:00–15:00 remained visible and unchanged | PASS | Static B1 10:00–11:00 and B2 14:00–15:00 remained after T1–T7 | PASS |
 
 ---
 
@@ -221,112 +218,102 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 ### 7.1 Minutes per phase
 
-Whole minutes, timed as you went.
+Exact elapsed minutes were not recorded. I will not estimate them retrospectively.
 
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | | |
-| Implementation | | |
-| Debugging | | |
-| Testing | | |
+| Setup | not recorded | not recorded |
+| Implementation | not recorded | not recorded |
+| Debugging | not recorded | not recorded |
+| Testing | not recorded | not recorded |
 
 ### 7.2 Results
 
 | | Code-based | Low-code |
 | --- | --- | --- |
-| Acceptance tests passed (`N/8`, as in §6) | | |
-| Unresolved defects (a number) | | |
+| Acceptance tests passed (N/8, as in §6) | 8/8 | 8/8 (manual formula checks) |
+| Unresolved defects (a number) | 0 known | 1 control limitation: B7 accepts arbitrary text; yes is the only blocked value |
 
 ### 7.3 Review, export and version control
 
 | | Code-based | Low-code |
 | --- | --- | --- |
-| How a change is reviewed | | |
-| How it is exported | | |
-| How it is version-controlled | | |
+| How a change is reviewed | Git diff, code review, Vitest and build; 42/42 unit tests passed. | Inspect cell formula bar and recalculate same manual cases. |
+| How it is exported | Source files are in app/ and committed to Git. | XLSX download did not produce a local file; see lowcode/README.md. Live sheet stays in Drive. |
+| How it is version-controlled | Git branch week-12, with four commits through code screenshots. | Google Drive sheet with private account access; not in repository history. |
 
 ### 7.4 Measured or impression
 
-**Kind:** `measured` or `impression`. At least one of each.
+**Kind:** measured or impression.
 
 | Statement | Kind |
 | --- | --- |
-| | |
-| | |
-
+| The code suite had 42 passing unit tests; low-code formulas were manually exercised for T1–T7 and static bookings checked for T8. | measured |
+| The sheet was quick to assemble, but editing cells through the grid was easier to mis-target than editing source; elapsed time was not captured, so I cannot claim it was faster. | impression |
 ---
 
 ## 8. Task 7 — the security review
 
-**Result:** `ok`, `issue` or `n/a` (with the reason in the evidence).
+**Result:** ok, issue or n/a (with the reason in the evidence).
 
 | Area | What I inspected or tried | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- | --- |
-| Input validation and output handling | | | | |
-| Permissions and public sharing | | | | |
-| Secrets | | | | |
-| Connector access | | | | |
-| Dependency and platform updates (SCA) | | | | |
-| Safe manual runtime checks (DAST) | | | | |
+| Input validation and output handling | Invalid/edge inputs and reason codes; React-rendered text. | ok | issue | Code T4/T5 and 42-test suite pass; sheet formulas handle tested cases but B7 has no dropdown and arbitrary text other than yes acts as no. |
+| Permissions and public sharing | Checked spreadsheet Share dialog General access. | n/a | ok | Code runs only on localhost; no public deployment. Sheet shows Restricted; owner only. |
+| Secrets | Reviewed fictional-only build and config; no credentials or real booking data used. | ok | ok | No secrets required; spreadsheet is restricted. |
+| Connector access | Checked for external connectors/network-backed booking features. | n/a | n/a | Both are standalone demonstrations; no production API or connector configured. |
+| Dependency and platform updates (SCA) | Read install audit result; did not apply automatic upgrades. | issue | n/a | npm ci reported 6 vulnerabilities (3 moderate, 1 high, 2 critical). Sheets has no project dependency manifest; platform patch status was not inspected. |
+| Safe manual runtime checks (DAST) | Ran only own local app and own sheet using fictional T1–T7 inputs; checked T8 bookings. | ok | ok | Manual functional checks only; no external scanning or third-party systems tested. |
 
-**Only my own builds and my own account were tested:** yes / no
-
+**Only my own builds and my own account were tested:** yes
 ---
 
 ## 9. Comparison and recommendation
 
 ### 9.1 The comparison matrix
 
-Evidence, not opinions. *Functional tests* is `N/8`, as in §6. *Build and repair time* is
-implementation + debugging from §7.1, in minutes.
-
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Functional tests | | | |
-| Build and repair time | | | |
-| Customization | | | |
-| Security controls | | | |
-| Versioning / portability | | | |
-| Ongoing cost | | | |
+| Functional tests | 8/8 | 8/8 manual | §6; low-code T8 checks static data. |
+| Build and repair time | not recorded | not recorded | No reliable timers in §7.1. |
+| Customization | Separate TS validation, rules, UI and tests. | Formula-driven sheet; B7 ordinary cell with weaker typo handling. | app/src/validation.ts, availability.ts, tests; sheet formulas and B7 limitation. |
+| Security controls | Input validation and local-only demo; audit findings. | Restricted sharing; no secrets/connectors; weakly constrained B7. | §8; npm audit and Share dialog. |
+| Versioning / portability | Source tracked in Git with four meaningful commits; builds locally. | Live Sheet in Drive; XLSX export unavailable in repo, not Git-tracked. | Git history; lowcode/README.md. |
+| Ongoing cost | No paid service for local demo. | Free Google account; no subscription. | No paid plan/deployment used. |
 
 ### 9.2 The comparison prompt and the answer
 
-What you sent, exactly (the deck's prompt, then what you attached or pasted):
+Prompt (the deck's wording exactly), with contract, T1–T8 evidence, effort record and security checklist supplied in this chat:
 
 ```text
-(paste here)
+Compare these code-based and low-code implementations against the same requirements and test evidence. Assess correctness, maintainability, portability, cost, and security. Identify unsupported assumptions. For each risk, provide the observable evidence needed to verify it. Do not treat a platform as secure merely because it is low-code.
 ```
 
-The answer, unedited:
+Answer (Codex, this chat):
 
 ```text
-(paste here)
+Both builds produced expected outcomes in T1–T8: the code version passed 8/8 contract cases, and Google Sheets passed 8/8 manual checks. Code also passed 42 automated unit tests. The spreadsheet rules are inspectable, but its yes/no input is an ordinary cell; a typo other than “yes” behaves as “no”. Code is easier to review and version in Git and separates validation, availability rules, and presentation. The sheet is available through a free Google account and sharing was Restricted, but it was not exported into the repository, so portability and repository review are weaker. The code install reported six dependency vulnerabilities (3 moderate, 1 high, 2 critical), which need triage before production use. Neither build is a real booking service; both use fictional static data. Build times were not recorded, so evidence does not support claiming either approach was faster. Verify audit findings with a current dependency audit, and recheck the sheet's Share dialog before sharing it.
 ```
 
 ### 9.3 Its claims, checked
 
-**Label:** `confirmed`, `plausible` or `unsupported`.
-
 | Claim (from the answer) | What I checked | Label |
 | --- | --- | --- |
-| | | |
-| | | |
-| | | |
+| Both builds passed the eight expected cases. | Replayed T1–T7 in local app/sheet; observed codes and checked B1/B2 unchanged for T8. | confirmed |
+| Code passed 42 automated unit tests. | Real Vitest output: 42 passed across three files; npm run build succeeded. | confirmed |
+| The sheet is Restricted and B7 is weakly constrained. | Share dialog showed Restricted and owner only; B7 has no dropdown validation. | confirmed |
 
 ### 9.4 My recommendation
 
-**Recommended:** code-based / low-code
+**Recommended:** code-based
 
-<!-- At least 40 words, citing your own numbers from §6, §7 and §8. Write below this line -->
+The code version is my recommendation for a feature needing review and future changes: it passed 8/8 contract cases and 42 automated tests, separates validation, rules and UI, and has four meaningful Git commits. The sheet also passed 8/8 manual checks and remained Restricted, but B7 is a plain cell, tests are harder to reproduce, and an XLSX export is not in the repository. Build minutes were not recorded, so I cannot use speed as evidence. The code's six npm audit findings need review before production use.
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
-Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run is clean.
-
 | Check | Why it stays |
 | --- | --- |
-| | |
-
+| E3 | A real screenshot of the low-code sheet is not yet saved under evidence/. |\n| L7 | Phase minutes were not recorded contemporaneously; I will not invent elapsed times. |\n| L12 | The required 80–150-word reflection must be written by the student without the assistant. |
 ---
 
 ## 10. Reflection
@@ -339,4 +326,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      all data', which I marked unsupported: nothing on the free plan's settings page says so. Setup
      took 34 minutes against 6." -->
 
-<!-- Write your reflection below this line -->
+<!-- Student action required: write 80–150 words in your own voice about what AI produced, what it got wrong, and what you personally verified. Mention a case such as T7; do not copy the assistant recommendation. -->
