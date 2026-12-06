@@ -275,21 +275,79 @@ Two confirmed risks, highest score first, each with the evidence that justifies 
 
 ### 8.1 The first mitigation
 
-**Risk:** R?
+**Risk:** R1
 
-**What I changed, and what I rejected from the assistant's proposal:**
+**What I changed, and what I rejected from the assistant's proposal:** Added an iterable guard and require each existing interval to be a two-item tuple or list before unpacking. Invalid container/shape now returns `False`. I kept the change limited to shape handling; interval values and bounds are handled by R2.
 
-The test that fails before the fix (or why a test is not feasible):
+The test that fails before the fix:
 
 ```text
-(paste here)
+F
+======================================================================
+FAIL: test_R1_malformed_existing_interval_is_rejected (test_booking.BookingTests.test_R1_malformed_existing_interval_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/sanche/se-practice/sis-05/project/test_booking.py", line 8, in test_R1_malformed_existing_interval_is_rejected
+    result = can_book(660, 720, 540, False, [(600,)])
+  File "/Users/sanche/se-practice/sis-05/project/booking.py", line 17, in can_book
+    for existing_start, existing_end in existing:
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 2, got 1)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/sanche/se-practice/sis-05/project/test_booking.py", line 10, in test_R1_malformed_existing_interval_is_rejected
+    self.fail(f"malformed existing interval raised {type(exc).__name__}: {exc}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: malformed existing interval raised ValueError: not enough values to unpack (expected 2, got 1)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
 ```
 
 The diff (`git diff`):
 
-```text
-(paste here)
-```
+```diff
+diff --git a/sis-05/project/booking.py b/sis-05/project/booking.py
+index decd7a7..430bddd 100644
+--- a/sis-05/project/booking.py
++++ b/sis-05/project/booking.py
+@@ -14,7 +14,14 @@ def can_book(start, end, now, blocked, existing):
+         return False
+     if blocked:
+         return False
+-    for existing_start, existing_end in existing:
++    try:
++        existing_entries = iter(existing)
++    except TypeError:
++        return False
++    for interval in existing_entries:
++        if not isinstance(interval, (tuple, list)) or len(interval) != 2:
++            return False
++        existing_start, existing_end = interval
+         if start < existing_end and existing_start < end:
+             return False
+     return True
+
+diff --git a/sis-05/project/test_booking.py b/sis-05/project/test_booking.py
+index b8487ae..1df50c1 100644
+--- a/sis-05/project/test_booking.py
++++ b/sis-05/project/test_booking.py
+@@ -3,6 +3,13 @@ from booking import can_book
+
+
+ class BookingTests(unittest.TestCase):
++    def test_R1_malformed_existing_interval_is_rejected(self):
++        try:
++            result = can_book(660, 720, 540, False, [(600,)])
++        except (TypeError, ValueError) as exc:
++            self.fail(f"malformed existing interval raised {type(exc).__name__}: {exc}")
++        self.assertIs(result, False)
++
+     def test_touching_endpoint_allowed(self):
 
 ### 8.2 The second mitigation
 

@@ -14,7 +14,14 @@ def can_book(start, end, now, blocked, existing):
         return False
     if blocked:
         return False
-    for existing_start, existing_end in existing:
+    try:
+        existing_entries = iter(existing)
+    except TypeError:
+        return False
+    for interval in existing_entries:
+        if not isinstance(interval, (tuple, list)) or len(interval) != 2:
+            return False
+        existing_start, existing_end = interval
         if start < existing_end and existing_start < end:
             return False
     return True

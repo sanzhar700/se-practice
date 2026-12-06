@@ -3,6 +3,13 @@ from booking import can_book
 
 
 class BookingTests(unittest.TestCase):
+    def test_R1_malformed_existing_interval_is_rejected(self):
+        try:
+            result = can_book(660, 720, 540, False, [(600,)])
+        except (TypeError, ValueError) as exc:
+            self.fail(f"malformed existing interval raised {type(exc).__name__}: {exc}")
+        self.assertIs(result, False)
+
     def test_touching_endpoint_allowed(self):
         self.assertIs(can_book(660, 720, 540, False, [(600, 660)]), True)
 
