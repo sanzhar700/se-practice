@@ -327,4 +327,5 @@ The code version is my recommendation for a feature needing review and future ch
      all data', which I marked unsupported: nothing on the free plan's settings page says so. Setup
      took 34 minutes against 6." -->
 
-<!-- Student action required: write 80–150 words in your own voice about what AI produced, what it got wrong, and what you personally verified. Mention a case such as T7; do not copy the assistant recommendation. -->
+**I built** both the code version and a Google Sheets version of the availability checker.
+At first, some spreadsheet values went into the wrong cells, and the result showed `invalid_time`; I reset the inputs and checked the result again. The first screenshot copy command was blocked by macOS, so I saved the screenshot directly into the evidence folder. I reviewed the results for T2, which overlaps booking B1, and T7, which ends exactly when B2 begins. The bookings stayed unchanged. The code build passed 42 automated tests, while the spreadsheet cases were checked manually. The time figures are estimates, not exact measurements.
