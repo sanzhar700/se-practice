@@ -45,7 +45,7 @@ checker:
   pass: 16
   fail: 2
   error: 0
-  commit: "61ebf2f"              # the commit you ran the checker at: git rev-parse --short HEAD
+  commit: "89aef87"              # the commit you ran the checker at: git rev-parse --short HEAD
                        # (normally the commit just before you commit this file — that is fine)
   known_fails: [L7, L12]  # missing low-code screenshot, unrecorded time, student-written reflection
 
