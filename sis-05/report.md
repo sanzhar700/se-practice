@@ -576,4 +576,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 | --- | --- |
 | L14 | The 200–300 word reflection must be written by the student in their own words. It is intentionally blank for the student to complete; the checker therefore reports 22 PASS, 1 FAIL, 0 ERROR. |
 
-The separate submission validator also reports D2–D4 because the required name, student ID, group, and GitHub fields are blank at the student's privacy choice. These are validator failures, not `check_sis.py` IDs; I have not fabricated identity values.
+The separate submission validator also reports D2–D4 because the required name, student ID, group, and GitHub fields are blank at the student's privacy choice. These are validator failures, not `check_sis.py` IDs; I have not fabricated identity values. The submission validator was run from commit `be26605`, the commit immediately before the final submission metadata commit, as specified in its template.
