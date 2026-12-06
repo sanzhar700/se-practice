@@ -157,7 +157,7 @@ Implemented separate validation and availability logic for the fixed Smart Campu
 
 ### 4.5 Desktop and narrow screens
 
-The layout uses a single-column form below 620px. I inspected the narrow rendering in the browser; the required code-desktop.png and code-narrow.png evidence files still need to be saved.
+evidence/code-desktop.png shows the working T1 result at desktop width. evidence/code-narrow.png shows the same result in a single-column layout at phone width. Both show isAvailable=true and reasonCode=available; the narrow layout remains readable.
 
 ---
 
