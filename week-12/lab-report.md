@@ -111,14 +111,18 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | Part | File in `app/` (and function) | What it does |
 | --- | --- | --- |
-| Validation | | |
-| Availability calculation | | |
-| UI display | | |
+| Validation | `src/validation.ts — validateAndCheckAvailability` | Parses HH:MM and whole-minute inputs; rejects invalid times, invalid durations, and requests ending after 24:00. |
+| Availability calculation | `src/availability.ts — checkAvailability` | Applies the contract rules in order and returns isAvailable, reasonCode, and message without changing bookings. |
+| UI display | `src/App.tsx — App` | Shows the controls, result fields, messages, and fixed B1/B2 bookings. |
 
 ### 4.2 How to run it
 
 ```text
-(paste here)
+cd week-12/app
+npm ci
+npm run dev
+npm test
+npm run build
 ```
 
 ### 4.3 The implementation prompt and the answer
@@ -127,14 +131,14 @@ What you sent, exactly (the deck's prompt with `[environment]` replaced, and the
 it):
 
 ```text
-(paste here)
+Act as a software engineering assistant. Implement the Smart Campus availability contract in my Codex workspace (React + TypeScript, Vite). Keep all six acceptance criteria unchanged. Use fictional data only. Separate deterministic booking rules from presentation. Explain limitations and provide tests. Do not invent successful test results.
 ```
 
 The assistant's answer, pasted unedited (its description of each changed file is enough if the code
 is long):
 
 ```text
-(paste here)
+Implemented separate validation and availability logic for the fixed Smart Campus contract. Added Room A-101 with B1 and B2, changed the UI to accept start time and duration, and display isAvailable, reasonCode, and a clear message. Added a responsive layout and ten contract tests covering T1–T8 plus fractional duration and an end after 24:00. Verification: npm test passed all 42 tests; npm run build completed successfully.
 ```
 
 ### 4.4 Every changed file, decided
@@ -143,13 +147,17 @@ is long):
 
 | File | What the assistant changed | Decision | Why |
 | --- | --- | --- | --- |
-| | | | |
-| | | | |
+| `src/validation.ts` | Added strict time/duration parsing and invalid_time feedback. | accept | Verified invalid-time handling in T4 and edge-case tests. |
+| `src/availability.ts` | Added ordered deterministic rules and contract outputs. | accept | Verified T1–T8 behavior in tests and the browser. |
+| `src/rooms.ts` | Replaced starter data with fictional Room A-101 and fixed B1/B2. | accept | Matches the fixed contract data. |
+| `src/App.tsx` | Replaced end-time input with duration and displayed all contract outputs. | accept | Manually checked T1–T7; bookings remained unchanged. |
+| `src/index.css` | Added responsive layout and visible focus styles. | accept | Narrow layout switches to one column below 620px. |
+| `src/availability.test.ts` | Added ten tests for T1–T8 and invalid edge cases. | accept | All ten new tests passed in Vitest. |
+| `.gitignore` | Excluded node_modules and generated dist output. | accept | Keeps dependencies and generated build files out of the submission. |
 
 ### 4.5 Desktop and narrow screens
 
-<!-- What evidence/code-desktop.png and evidence/code-narrow.png show, and anything you changed so the
-     page works at phone width. Write below this line -->
+The layout uses a single-column form below 620px. I inspected the narrow rendering in the browser; the required code-desktop.png and code-narrow.png evidence files still need to be saved.
 
 ---
 
@@ -198,14 +206,14 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | 11:30, 60 min | Available, available | | | | |
-| T2 | 10:30, 60 min | Unavailable, overlap | | | | |
-| T3 | 11:30, 60 min, blocked=yes | Unavailable, room_blocked | | | | |
-| T4 | 11:30, 0 min | Validation error, invalid_time | | | | |
-| T5 | 11:30, 121 min | Validation error, too_long | | | | |
-| T6 | 08:00, 30 min | Validation error, past_time | | | | |
-| T7 | 13:00, 60 min | Available, available | | | | |
-| T8 | After T1–T7 | Bookings unchanged: B1 and B2 | | | | |
+| T1 | 11:30, 60 min | Available, available | Available; isAvailable=true; reasonCode=available; available 11:30–12:30 | PASS | | |
+| T2 | 10:30, 60 min | Unavailable, overlap | Unavailable; isAvailable=false; reasonCode=overlap; overlaps B1 10:00–11:00 | PASS | | |
+| T3 | 11:30, 60 min, blocked=yes | Unavailable, room_blocked | Unavailable; reasonCode=room_blocked; Room A-101 is blocked | PASS | | |
+| T4 | 11:30, 0 min | Validation error, invalid_time | Unavailable; reasonCode=invalid_time; invalid-duration message shown | PASS | | |
+| T5 | 11:30, 121 min | Validation error, too_long | Unavailable; reasonCode=too_long; 120-minute limit message shown | PASS | | |
+| T6 | 08:00, 30 min | Validation error, past_time | Unavailable; reasonCode=past_time; future-start message shown | PASS | | |
+| T7 | 13:00, 60 min | Available, available | Available; reasonCode=available; 13:00–14:00 touches B2 and is allowed | PASS | | |
+| T8 | After T1–T7 | Bookings unchanged: B1 and B2 | B1 10:00–11:00 and B2 14:00–15:00 remained visible and unchanged | PASS | | |
 
 ---
 
