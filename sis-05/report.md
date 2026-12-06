@@ -344,37 +344,37 @@ At least **three** complete exchanges.
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | ChatGPT in Codex desktop, 2026-12-06 |
+| Exact model | not displayed |
+| Prompt (summary) | Asked to inspect the chosen repository project and the SIS brief, then establish the unchanged baseline and document the first task. |
+| Output I used | Identified the SIS 03 Python checker and its existing unittest suite as a small eligible project; outlined project map, commands, acceptance criteria, and agent-file topics. |
+| Problems I found in it | A first `py_compile` attempt could not write the default `__pycache__` in the protected project path; redirected cache to `/private/tmp` and reran successfully. This was an environment restriction, not a code failure. |
+| Changes I made | Copied only `booking.py` and `test_booking.py` unchanged in baseline commit `23d6d36`, then added README, AGENTS.md and report facts in `2ff374f`. |
+| How I verified it | `git show`/baseline contents, 16 passing unittest cases, successful compile with redirected cache, and manual behavior probes. |
 
 ### 11.2 Exchange 2
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | ChatGPT in Codex desktop, 2026-12-06 |
+| Exact model | not displayed |
+| Prompt (summary) | The exact read-only prompt is recorded in §5.1: identify at least five candidate risks across three categories, cite evidence, do not modify files or invent test results. |
+| Output I used | Candidate issues in interval shape/order, boolean-only results, lack of project CI, and lack of lint/type configuration. |
+| Problems I found in it | The review itself had not tested the behaviors and warned that impact was not yet verified. Candidate findings were not treated as evidence until checked. |
+| Changes I made | Recorded five investigated findings in §5.2 and mapped confirmed invalid-interval behaviors to R1 and R2 in §6. |
+| How I verified it | One malformed tuple probe raised `ValueError`; one reversed interval probe returned `True`; reviewed the function source and checked for Ruff/configuration. `git status` showed no changes after the read-only review. |
 
 ### 11.3 Exchange 3
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | ChatGPT in Codex desktop, 2026-12-06 |
+| Exact model | not displayed |
+| Prompt (summary) | Read-only review request: compare `project/AGENTS.md` with the project README and source; check the required topics, the four forbidden actions, and whether the documented commands fit the project; do not modify files or claim unrun commands were tested. |
+| Output I used | The file covers purpose, architecture, setup, safe commands, conventions, test expectations, forbidden actions, and a human review gate. The commands use Python's standard library and target the actual project files. |
+| Problems I found in it | A content review cannot prove a command ran successfully. The project has no linter/type checker, which is disclosed rather than listed as an existing command. |
+| Changes I made | No source change from this review. Recorded the file coverage in §3 and the lint gap in §§2 and 7. |
+| How I verified it | Ran `python3 -m unittest -v` and `python3 test_booking.py` from `project/`; each passed 16 tests. Ran the AGENTS import example; it printed `True`. |
 
 ### 11.4 Checks I am keeping as FAIL or ERROR
 

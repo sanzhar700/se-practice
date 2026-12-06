@@ -7,8 +7,8 @@ including anything an AI tool produced.
 | Tool | Exact model / plan | Used for | Which files it touched |
 | --- | --- | --- | --- |
 | ChatGPT in Codex desktop | not displayed | Project selection from repository context; baseline analysis; drafted project README, AGENTS.md, and report §§1–3 | `project/README.md`, `project/AGENTS.md`, `report.md` |
-| ChatGPT in Codex desktop | not displayed | read-only risk review (Task 4), plus candidate verification probes | none — no review prompt sent yet |
-| | | | |
+| ChatGPT in Codex desktop | not displayed | read-only risk review (Task 4), plus candidate verification probes | none during the review; later report edits are in `report.md` |
+| ChatGPT in Codex desktop | not displayed | reviewed AGENTS.md content and verified its commands | no project files changed during the review |
 
 **The risk review ran in a mode where the assistant could not modify files, and `git status` showed
 no change afterwards:** yes / no
