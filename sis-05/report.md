@@ -389,7 +389,7 @@ At least **three** complete exchanges.
 | Output I used | Identified the SIS 03 Python checker and its existing unittest suite as a small eligible project; outlined project map, commands, acceptance criteria, and agent-file topics. |
 | Problems I found in it | A first `py_compile` attempt could not write the default `__pycache__` in the protected project path; redirected cache to `/private/tmp` and reran successfully. This was an environment restriction, not a code failure. |
 | Changes I made | Copied only `booking.py` and `test_booking.py` unchanged in baseline commit `23d6d36`, then added README, AGENTS.md and report facts in `2ff374f`. |
-| How I verified it | `git show`/baseline contents, 16 passing unittest cases, successful compile with redirected cache, and manual behavior probes. |
+| How I verified it | Compared the baseline and post-decision unittest outputs against the captured command output; both report blocks matched exactly. Also confirmed the two Python source/test files are unchanged from `23d6d36`. |
 
 ### 11.2 Exchange 2
 
@@ -401,7 +401,7 @@ At least **three** complete exchanges.
 | Output I used | Candidate issues in interval shape/order, boolean-only results, lack of project CI, and lack of lint/type configuration. |
 | Problems I found in it | The review itself had not tested the behaviors and warned that impact was not yet verified. Candidate findings were not treated as evidence until checked. |
 | Changes I made | Recorded five investigated findings in §5.2 and mapped confirmed invalid-interval behaviors to R1 and R2 in §6. |
-| How I verified it | One malformed tuple probe raised `ValueError`; one reversed interval probe returned `True`; reviewed the function source and checked for Ruff/configuration. `git status` showed no changes after the read-only review. |
+| How I verified it | Re-ran malformed, reversed, and out-of-day input probes; opened the function and project files; checked `command -v ruff` and the tracked tree for CI. `git status` had no new changes during the review. |
 
 ### 11.3 Exchange 3
 
