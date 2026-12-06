@@ -117,13 +117,13 @@ Where each topic is in the file (the heading, or the line).
 
 ### 4.2 The pattern I evaluated
 
-<!-- Strategy, Adapter, or another you can name; what it would change for this problem. Write below this line -->
+Candidate evaluation: Strategy would add little here because the current checker has one fixed overlap rule and no alternative policies to swap. Adapter is also not a fit because there is no external API or incompatible interface. A small validation helper could be considered, but that is not by itself a reason to introduce a named pattern. Choose and record your own final decision in §4.3.
 
 ### 4.3 My decision, before and after
 
 **Decision:** applied / not warranted
 
-<!-- Why, and the structure before and after (functions, modules, or a diagram in a code block). Write below this line -->
+<!-- Your decision and before/after comparison go here. No refactor has been applied yet. -->
 
 ### 4.4 The acceptance criteria still hold
 
@@ -139,20 +139,24 @@ The real output of the same checks, run after the decision:
 
 ### 5.1 The review
 
-How you made sure the assistant could not modify files, and what it was given:
-
-<!-- Write below this line -->
+The files were inspected in chat as pasted/read-only context. No file was edited during the review. `git status --short --branch` showed the pre-existing untracked repository items and no new changes after the probes. The assistant was given `project/booking.py`, `project/test_booking.py`, `project/README.md`, and `project/AGENTS.md`.
 
 What you sent, exactly:
 
 ```text
-(paste here)
+Review the four supplied project files as a read-only code reviewer. Do not edit or create files, do not run commands, and do not invent test results. List at least five candidate risks across at least three of these categories: correctness, maintainability, security, dependency, agent operations. For each, cite a specific file and line or a missing check. Distinguish confirmed code observations from unverified impact, and do not assume this local demo is deployed or handles real campus data. Suggest a verification step, but do not claim it was run.
 ```
 
 The answer, pasted unedited:
 
 ```text
-(paste here)
+1. `project/booking.py:17-19` unpacks each existing booking as exactly two values without validating its shape. A malformed entry could raise an exception instead of returning an availability decision. Category: correctness. Verify with a one-element tuple and a non-iterable `existing` value.
+2. `project/booking.py:17-19` does not reject reversed or out-of-range existing intervals. Such input may be ignored by the overlap comparison, potentially allowing an invalid state to be treated as available. Category: correctness. Verify with a reversed pair and a pair beyond 1440.
+3. `project/booking.py:1-20` returns only `True` or `False`; callers cannot tell whether a rejection was caused by time bounds, a blocked room, or overlap. This can make future UI or caller behavior harder to maintain. Category: maintainability. Check whether any current caller needs a reason; none is included in the supplied project.
+4. The supplied `project/` has no CI workflow or automated push-time check. A future change could be committed without the unit suite running in a clean environment. Category: agent operations. Verify the project file list and repository workflow configuration separately.
+5. The supplied project has no configured linter or type checker. Style or type regressions are therefore not checked automatically. Category: agent operations. Verify by checking for tool configuration and whether a lint command is installed.
+
+These are candidate risks only. The files do not show a production deployment, an external data source, stored personal data, or third-party dependencies, so I cannot support claims about exposure of real user data, network attacks, or dependency supply-chain risk from this evidence alone.
 ```
 
 ### 5.2 The findings, investigated
@@ -162,11 +166,11 @@ At least **five**, across at least **three** categories: `correctness`, `maintai
 
 | # | Finding (short) | Category | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | Malformed existing pair can raise instead of returning a decision. | correctness | Ran the one-element tuple probe. | confirmed (assistant checked; student review pending) | `booking.py:17-19`; observed `ValueError: not enough values to unpack (expected 2, got 1)`. |
+| 2 | Reversed existing interval can be ignored by overlap logic. | correctness | Ran the reversed pair probe. | confirmed (assistant checked; student review pending) | `booking.py:17-19`; `[(700, 600)]` returned `True` for request `(660, 720)`. |
+| 3 | Boolean result does not explain rejection reason. | maintainability | Opened the function source. | candidate; student decision pending | `booking.py:1-20`; all rejection branches return `False`; whether callers need reasons is a design judgment. |
+| 4 | No project CI workflow runs tests on pushes. | agent operations | Reviewed the supplied project file list. | candidate; verify repository scope | No workflow is inside `project/`; SIS 05 is a standalone project copy. |
+| 5 | No linter or type checker is configured. | agent operations | Checked baseline configuration and `command -v ruff`. | confirmed missing check (student review pending) | No configuration/manifest and `command -v ruff` returned no path. |
 
 ---
 
