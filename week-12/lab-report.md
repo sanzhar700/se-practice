@@ -14,12 +14,12 @@ grader find your answers by them. You can add rows to any table, but never remov
 | | |
 | --- | --- |
 | Starting point (`week-11`, `week-10`, `week-08` or `new`) | week-11 |
-| Baseline commit — Part 1, step 5 | |
+| Baseline commit — Part 1, step 5 | e16f6ce |
 | Code-based stack (language, framework, test runner) | React + TypeScript, Vite, Vitest|
-| Low-code builder | |
+| Low-code builder | To be selected before the low-code build; free plan only |
 | Assistant (tool) | Codex |
-| Its exact model (with its version, or `not displayed`) | |
-| Where the code build ran (Bolt.new / my computer / Codespace) |Macbook|
+| Its exact model (with its version, or `not displayed`) | not displayed |
+| Where the code build ran (Bolt.new / my computer / Codespace) | my computer (MacBook Air, Vite on localhost:5173) |
 
 ---
 
@@ -75,7 +75,7 @@ sanche@MacBook-Air-Sanzhar app % )
 
 ### 3.1 The user story
 
-<!-- One story both builds share: As a ..., I want ..., so that ... -->
+As a student, I want to check whether a room is available for a chosen start time and duration, so that I can plan my study session.
 
 ### 3.2 SC1–SC6, for both builds
 
@@ -83,25 +83,25 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | ID | Criterion (the deck's) | Code-based build | Low-code build |
 | --- | --- | --- | --- |
-| SC1 | Start time must be in the future. | | |
-| SC2 | Duration must be greater than zero and at most 120 minutes. | | |
-| SC3 | Overlapping bookings are unavailable. | | |
-| SC4 | Blocked room is unavailable. | | |
-| SC5 | Display a clear decision without changing existing bookings. | | |
-| SC6 | Invalid input receives understandable feedback. | | |
+| SC1 | Start time must be in the future. | The start-time input must be later than now. If start <= now, return past_time and show “Choose a start time later than now.” | Use a start-time control and a now-time control. If start <= now, return past_time and show “Choose a start time later than now.” |
+| SC2 | Duration must be greater than zero and at most 120 minutes. | Use a whole-number durationMinutes input. If it is not a whole number or <= 0, return invalid_time. If durationMinutes > 120, return too_long. | Use a whole-number duration control. If it is not a whole number or <= 0, return invalid_time. If durationMinutes > 120, return too_long. |
+| SC3 | Overlapping bookings are unavailable. | Compare the requested interval with B1 and B2 using start < booking.end and end > booking.start. If either overlaps, return overlap. Touching an endpoint is allowed. | Apply the same overlap rule to fixed bookings B1 and B2: start < booking.end and end > booking.start. Return overlap only when this is true; touching an endpoint is allowed. |
+| SC4 | Blocked room is unavailable. | Use a roomBlocked yes/no control. If it is yes, return room_blocked and show “Room A-101 is blocked.” | Use a yes/no room-status control. If it is yes, return room_blocked and show “Room A-101 is blocked.” |
+| SC5 | Display a clear decision without changing existing bookings. | Display isAvailable, reasonCode, and a clear message. Keep fixed B1 and B2 booking data unchanged after every check. | Display isAvailable, reasonCode, and a clear message. Keep fixed B1 and B2 unchanged after every check; verify this with T8. |
+| SC6 | Invalid input receives understandable feedback. | Validate inputs and show understandable feedback for invalid_time, past_time, and too_long. | Validate inputs and show understandable feedback for invalid_time, past_time, and too_long. |
 
 ### 3.3 Inputs and outputs
 
 | Field | Type and allowed values | Code-based control or value | Low-code control or value |
 | --- | --- | --- | --- |
-| `start` | | | |
-| `durationMinutes` | | | |
-| `roomBlocked` | | | |
-| `now` | | | |
-| `bookings` | | | |
-| `isAvailable` | | | |
-| `reasonCode` | | | |
-| `message` | | | |
+| `start` | Time, HH:MM | Time input | Time control |
+| `durationMinutes` | Whole number of minutes | Numeric input; whole minutes | Numeric duration control; whole minutes |
+| `roomBlocked` | yes / no | Checkbox or yes/no selector | Yes/no control |
+| `now` | Time, HH:MM | Time input, default 09:00 | Time control, default 09:00 |
+| `bookings` | Fixed list: B1 10:00–11:00, B2 14:00–15:00; never changed | Read-only fixed data in availability logic | Fixed read-only records or data collection |
+| `isAvailable` | Boolean, true / false | Result display: Available / Unavailable | Boolean result display: Available / Unavailable |
+| `reasonCode` | One of the six contract codes | Display the exact reasonCode | Display the exact reasonCode |
+| `message` | Clear text | Result message | Result message |
 
 ---
 
@@ -198,14 +198,14 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | |
-| T2 | | | | | | |
-| T3 | | | | | | |
-| T4 | | | | | | |
-| T5 | | | | | | |
-| T6 | | | | | | |
-| T7 | | | | | | |
-| T8 | | | | | | |
+| T1 | 11:30, 60 min | Available, available | | | | |
+| T2 | 10:30, 60 min | Unavailable, overlap | | | | |
+| T3 | 11:30, 60 min, blocked=yes | Unavailable, room_blocked | | | | |
+| T4 | 11:30, 0 min | Validation error, invalid_time | | | | |
+| T5 | 11:30, 121 min | Validation error, too_long | | | | |
+| T6 | 08:00, 30 min | Validation error, past_time | | | | |
+| T7 | 13:00, 60 min | Available, available | | | | |
+| T8 | After T1–T7 | Bookings unchanged: B1 and B2 | | | | |
 
 ---
 
