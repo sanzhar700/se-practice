@@ -1,0 +1,66 @@
+# sis-05/submission.yml — your declaration for this SIS.
+#
+# Facts only. Every explanation goes in report.md; nothing here repeats prose.
+# Fill every value. Check it before you push:
+#
+#     python tests/validate_submission.py
+#
+# The validator checks shape, never quality. A green run is the floor, not the grade.
+# If you cannot run Python, fill the file by hand against the comments — a malformed
+# file costs you nothing if the content is there.
+
+schema: 1
+assignment: "sis-05"            # do not edit
+
+student:
+  name: "Sanzhar"
+  student_id: "24B030314"
+  group: "Monday 16:00"
+  github: "sanzhar700"
+
+assistant:
+  tool: "ChatGPT in Codex desktop"
+  model: "not displayed"
+
+project:
+  name: "Room booking availability checker"
+  language: "python"
+  origin: "other"
+  baseline_commit: "23d6d36"
+
+counts:                         # the checker prints these under --json "measured"
+  findings: 5
+  risks: 5
+  risks_confirmed: 2
+  exchanges: 3
+
+decision:
+  pattern: "not-warranted"
+  level: 0
+  top_two: [R2, R1]
+  mitigated: [R1, R2]
+  release: "conditional"
+
+checker:                        # from your LAST run of python tests/check_sis.py
+  pass: 23
+  fail: 0
+  error: 0
+  commit: "4a26183"
+
+  known_fails: []
+
+review_findings:
+  # Three or more. One line each, and each one names what it is about: a risk ID (R1...),
+  # an acceptance criterion (AC1-AC5), a readiness row (1a-3d), or a file.
+  # Worthless:        "The AI found some risks that were not real"
+  # Worth everything: "R1: splitter.py line 16 evals the shares field; test_R1 failed before the fix - confirmed"
+  - "R1: malformed existing interval [(600,)] raised ValueError before the fix; confirmed by regression test."
+  - "R2: reversed and out-of-day existing intervals returned True before fix; both fail-then-pass probes confirmed."
+  - "1b: no lint/type configuration or Ruff executable was found; readiness remains Level 0."
+
+honesty:
+  baseline_unchanged: "yes"
+  review_was_read_only: "yes"
+  runs_unedited: "yes"
+  no_secrets_or_personal_data: "no"
+  ai_usage_disclosed: "yes"
