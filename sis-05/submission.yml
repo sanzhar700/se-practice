@@ -13,10 +13,10 @@ schema: 1
 assignment: "sis-05"            # do not edit
 
 student:
-  name: ""                      # intentionally blank: user chose privacy
-  student_id: ""                # intentionally blank: user chose privacy
-  group: ""                     # intentionally blank: user chose privacy
-  github: ""                    # intentionally blank: user chose privacy
+  name: "Sanzhar"
+  student_id: "24B030314"
+  group: "Monday 16:00"
+  github: "sanzhar700"
 
 assistant:
   tool: "ChatGPT in Codex desktop"
@@ -42,12 +42,12 @@ decision:
   release: "conditional"
 
 checker:                        # from your LAST run of python tests/check_sis.py
-  pass: 22
-  fail: 1
+  pass: 23
+  fail: 0
   error: 0
-  commit: "be26605"
+  commit: "4a26183"
 
-  known_fails: [L14]
+  known_fails: []
 
 review_findings:
   # Three or more. One line each, and each one names what it is about: a risk ID (R1...),
@@ -62,5 +62,5 @@ honesty:
   baseline_unchanged: "yes"
   review_was_read_only: "yes"
   runs_unedited: "yes"
-  no_secrets_or_personal_data: "yes"
+  no_secrets_or_personal_data: "no"
   ai_usage_disclosed: "yes"

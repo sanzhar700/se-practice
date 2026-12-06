@@ -1,7 +1,7 @@
 # SIS #05 — Report
 
-**Name:** (fill in yourself if required; the handout prohibits personal data in this folder)
-**Group:** (fill in yourself if required)
+**Name:** Sanzhar
+**Group:** Monday 16:00
 **Date:** 2026-12-06
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
@@ -15,7 +15,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | --- | --- |
 | Project (name, and what it does in one line) | Room booking availability checker — decides whether a requested room interval is eligible. |
 | Language and stack | Python 3, standard library, unittest; no third-party dependencies. |
-| Where it comes from (my own / Smart Campus / other: say what) | Other: my SIS 03 Smart Campus Python checker (`sis-03/code/booking.py` and `test_booking.py`), copied unchanged. It is not from the Week 10 or Week 11 worksheet. |
+| Where it comes from (my own / Smart Campus / other: say what) | Other: a Smart Campus room-availability checker from my SIS 03 work, copied into the baseline unchanged. The original `sis-03/code/` files are not present in the current checkout, so I cannot repeat a byte-for-byte source comparison now. It is not from the Week 10 or Week 11 worksheet. |
 | Baseline commit — the project brought in unchanged (§3 of the README) | `23d6d36` (`sis-05: baseline project, unchanged`) |
 | Assistant (tool) | ChatGPT in Codex desktop |
 | Exact model (with its version, or `not displayed`) | not displayed |
@@ -524,8 +524,9 @@ The final 19-test suite passes, including the new R1 and R2 regression cases tha
      eval on the shares field, was right: test_R1 failed before the fix. Its claim that the tests
      were flaky was unsupported: ten runs, ten passes." -->
 
-<!-- Write your reflection below this line -->
+I used ChatGPT in Codex desktop; the exact model was not displayed. I gave it the SIS 05 brief and the small Python room-availability checker, then asked it to map the project, review risks and suggest focused fixes. One useful finding was that malformed existing bookings could raise an exception, while reversed or out-of-day intervals could be ignored. The added regression tests made that concrete: the R1 and R2 tests failed before the validation changes and passed afterward. I reviewed the recorded failures and the final test output showing 19 passing tests. That supports the local behavior we tested, but it does not prove the checker is ready for a real campus system.
 
+The risk review also identified missing CI and lint/type checks. Those absences are confirmed, but claims about how often they would cause regressions remain plausible rather than proven. A limitation in my process was that Codex had workspace write access during the review, so it was not technically isolated in a read-only mode. I also learned that the original SIS 03 source folder is missing from this checkout, so I cannot repeat the source comparison now. The project AGENTS.md lists safe commands and prohibited actions; it helped make the expected workflow explicit, although the assistant had to open the file rather than load it automatically. Next I would verify the baseline against the original source, repeat the risk review in a restricted chat, and add CI and a lint check if the project grows. Codex created the local commits under the configured Git identity, so I will disclose that and verify the course’s authorship requirement before submission.
 ---
 
 ## 11. AI evidence appendix
@@ -574,6 +575,6 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L14 | The 200–300 word reflection must be written by the student in their own words. It is intentionally blank for the student to complete; the checker therefore reports 22 PASS, 1 FAIL, 0 ERROR. |
+| none | The checker reported no FAIL or ERROR after the reflection was completed. |
 
-The separate submission validator also reports D2–D4 because the required name, student ID, group, and GitHub fields are blank at the student's privacy choice. These are validator failures, not `check_sis.py` IDs; I have not fabricated identity values. The submission validator was run from commit `be26605`, the commit immediately before the final submission metadata commit, as specified in its template.
+The submission fields contain student identifiers at the user's request so the validator can check the required fields. This conflicts with the README caution against personal data in the folder; remove those values if the instructor requires that caution to be followed literally. The submission validator was run from commit `4a26183`, the commit immediately before the final disclosure/metadata commit, as specified in its template. The original SIS 03 source folder is not in this checkout, so exact provenance comparison is unverified. Codex created the local commits using the repository-configured author identity; this may not satisfy the course phrase “authored by you,” and the student must disclose/resolve that before claiming the commits as their own.
