@@ -9,6 +9,7 @@ including anything an AI tool produced.
 | ChatGPT in Codex desktop | not displayed | Project selection from repository context; baseline analysis; drafted project README, AGENTS.md, and report §§1–3 | `project/README.md`, `project/AGENTS.md`, `report.md` |
 | ChatGPT in Codex desktop | not displayed | read-only risk review (Task 4), plus candidate verification probes | none during the review; later report edits are in `report.md` |
 | ChatGPT in Codex desktop | not displayed | reviewed AGENTS.md content and verified its commands | no project files changed during the review |
+| ChatGPT in Codex desktop | not displayed | rechecked report §§2–7, clarified the README contract and corrected claims against source, command output and checker | `project/README.md`, `report.md`, `AI_USAGE.md` |
 
 **The risk review ran in a mode where the assistant could not modify files, and `git status` showed
 no change afterwards:** no — no files changed, but Codex workspace write capability was available.
@@ -29,7 +30,7 @@ written by me:** no — current observations, labels, scores and pattern choice 
 **No real credentials, confidential data or personal data are anywhere in `sis-05/`:** yes — name/student fields remain unfilled pending resolution of the handout's privacy instruction.
 
 **Anything I accepted from the AI without fully understanding it:**
-<!-- Name the file and the part. An honest entry here costs far less than a blank one that turns out to be untrue. -->
+Student review is pending; the AI-written README.md and AGENTS.md and draft report judgments have not yet been independently accepted.
 
 Signed: <your name>
-Date:
+Date: 2026-12-06

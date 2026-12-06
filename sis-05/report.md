@@ -86,6 +86,7 @@ it) or `assumption` (not yet shown).
 | 1 | Candidate weakness: existing booking entries are not validated for pair shape or valid bounds. | `project/booking.py:17-19`; the loop unpacks and compares supplied entries directly. | fact |
 | 2 | Candidate weakness: no linter or type-checker is configured. | `command -v ruff` printed no path; there is no linter/type-check configuration in the baseline. | fact |
 | 3 | Candidate weakness: the function returns only a boolean, so callers cannot distinguish rejection reasons. | `project/booking.py:1-20`; all rejection branches return `False`. | fact |
+| 4 | Baseline source documentation referred to external `AC1–AC4` labels without a project README explaining the contract. | Baseline tree `23d6d36` contained only `booking.py` and `test_booking.py` in `project/`; `booking.py:2` refers to AC labels. | fact |
 
 ### 2.5 Acceptance criteria
 
@@ -131,7 +132,7 @@ Where each topic is in the file (the heading, or the line).
 
 ### 4.1 The maintainability problem
 
-Draft maintainability problem: `project/booking.py:1-20` reports every rejection with the same boolean `False`. A future caller that needs to explain “past time”, “room blocked”, or “overlap” would have to duplicate these checks or ask for a richer result, creating pressure to keep policy in sync across callers. Today only the tests call the function, so this is a potential change pressure, not an observed defect. Confirm whether this is the right problem for your report.
+Draft maintainability problem: baseline `project/booking.py:2` refers to “AC1–AC4” without defining those labels in the project; the baseline folder had no README. A maintainer had to locate the earlier worksheet or infer the contract from implementation/tests, making behavior harder to review and changes easier to document inconsistently. This documentation gap is now addressed in `project/README.md`; confirm whether you agree with this choice of problem.
 
 ### 4.2 The pattern I evaluated
 
@@ -141,7 +142,7 @@ Strategy would let callers swap availability policies, but there is one caller-f
 
 **Decision:** not warranted
 
-AI-drafted decision; student review is still required. Before: the caller receives a single boolean from `can_book`, while the function checks requested time, duration, blocked state, and overlap. After: unchanged; only the existing tests call the function, and no reason-code API or policy object was added. Strategy and Adapter do not solve the current limited change pressure; they would add structure before there are multiple policies or interfaces. No pattern refactor has been applied.
+AI-drafted decision; student review is still required. Before: the baseline contained only `booking.py` and `test_booking.py`; its docstring referred to external acceptance-criterion labels. After: `project/README.md` records the current interval rules and the unvalidated-input limitation. Source structure is unchanged. Strategy and Adapter do not solve a missing-documentation problem, so no pattern or code refactor is warranted.
 
 ### 4.4 The acceptance criteria still hold
 
@@ -207,7 +208,7 @@ The labels below are the assistant's evidence-based draft; before submission, in
 | # | Finding (short) | Category | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Malformed existing pair can raise instead of returning a decision. | correctness | Ran the one-element tuple probe. | confirmed | `booking.py:17-19`; observed `ValueError: not enough values to unpack (expected 2, got 1)`. |
-| 2 | Reversed existing interval can be ignored by overlap logic. | correctness | Ran the reversed pair probe. | confirmed | `booking.py:17-19`; `[(700, 600)]` returned `True` for request `(660, 720)`. |
+| 2 | Reversed or out-of-day existing interval can be ignored by overlap logic. | correctness | Ran reversed and out-of-day pair probes. | confirmed | `booking.py:17-19`; `[(700, 600)]` returned `True` for request `(660, 720)`, and `[(1500, 1600)]` returned `True` for `(1380, 1440)`. |
 | 3 | Boolean result does not explain rejection reason. | maintainability | Opened the function source. | plausible | `booking.py:1-20`; all rejection branches return `False`; whether callers need reasons is a design judgment. |
 | 4 | No CI workflow runs tests on pushes in this branch. | agent operations | Checked `git ls-tree -r --name-only HEAD` for `.github/workflows/` and reviewed `project/`. | confirmed | No tracked GitHub Actions workflow or CI configuration is present in this branch or project copy. |
 | 5 | No linter or type checker is configured. | agent operations | Checked baseline configuration and `command -v ruff`. | confirmed | No configuration/manifest and `command -v ruff` returned no path. |
@@ -224,7 +225,7 @@ At least five risks, at least two `confirmed`. **Component:** a path in `project
 | ID | Category | Cause → event → consequence | Component | Evidence | Status | L | I | Score | Mitigation | Owner | Verification plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | R1 | correctness | Existing interval shape is unchecked → malformed pair raises → caller gets an exception instead of a boolean decision. | `project/booking.py:17-19` | Probe with `[(600,)]` raised `ValueError`. | confirmed | 2 | 2 | 4 | Validate each existing entry is a valid pair before comparing. | project maintainer | Add `test_R1_malformed_existing_interval`; show it fails before change and passes after. |
-| R2 | correctness | Existing interval order is unchecked → a reversed record is ignored → if it represents a real reservation, a conflicting request may be reported available. | `project/booking.py:17-19` | Probe: request `(660,720)` with `[(700,600)]` returned `True`. | confirmed | 2 | 3 | 6 | Reject or fail closed on invalid existing intervals. | project maintainer | Add `test_R2_reversed_existing_interval`; show failure before and pass after. |
+| R2 | correctness | Existing interval bounds are unchecked → reversed/out-of-day data may be ignored → if it encodes a real reservation, a conflicting request may be reported available. | `project/booking.py:17-19` | `(700,600)` with `(660,720)` returned `True`; `(1500,1600)` with `(1380,1440)` returned `True`. | confirmed | 2 | 3 | 6 | Reject or fail closed on invalid existing intervals. | project maintainer | Add `test_R2_reversed_existing_interval` and `test_R2_out_of_day_existing_interval`; show failures before and passes after. |
 | R3 | maintainability | Only boolean outcome is returned → caller cannot identify rejection reason → future caller/UI changes may duplicate checks. | `project/booking.py:1-20` | Every reject path returns `False`; there is no current caller in project. | plausible | 1 | 1 | 1 | Keep boolean API until a caller needs reason codes. | project maintainer | Reassess when a second caller or UI needs reason-specific messaging. |
 | R4 | agent operations | No push-triggered CI → a change can be committed without automated suite feedback → regression may be found late. | `missing: CI workflow running tests on push` | No CI configuration is present in the copied project. | plausible | 2 | 2 | 4 | Add CI when the project is integrated into a hosted repository. | repository maintainer | Inspect workflow configuration and verify a test job runs on push. |
 | R5 | agent operations | No configured lint/type check → style/type issues are not automatically flagged → review effort may increase. | `missing: lint or type-check command` | `command -v ruff` returned no path; no checker configuration exists. | plausible | 2 | 1 | 2 | Select and configure a checker only if project scope warrants it. | project maintainer | Add a checker command and run it on the project. | |
@@ -233,7 +234,7 @@ At least five risks, at least two `confirmed`. **Component:** a path in `project
 
 Two confirmed risks, highest score first, each with the evidence that justifies its score.
 
-1. **R2** — proposed score 6 (L2 × I3): L2 means invalid input is possible at this public function boundary, but no real data source or frequency is known; I3 reflects the serious consequence if a corrupt booking record represents an actual reservation and is ignored, allowing a conflicting request to pass. The reversed-record probe returned `True`.
+1. **R2** — proposed score 6 (L2 × I3): L2 means invalid input is possible at this public function boundary, but no real data source or frequency is known; I3 reflects the serious consequence if a corrupt booking record represents an actual reservation and is ignored, allowing a conflicting request to pass. The reversed-record probe returned `True`; an out-of-day record also returned `True`.
 2. **R1** — proposed score 4 (L2 × I2): malformed input is possible at the same caller-supplied boundary (L2); I2 reflects that the check raises and fails to return a decision, without evidence of a persistent or production impact. The one-element tuple probe raised `ValueError`. These scores are AI-drafted estimates for the student to review.
 
 ---
