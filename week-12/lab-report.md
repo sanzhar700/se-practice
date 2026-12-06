@@ -193,7 +193,7 @@ evidence/code-desktop.png shows the working T1 result at desktop width. evidence
 
 ### 5.4 Incomplete, mocked or simulated
 
-The room, bookings and current time are fictional/static. The sheet calculates availability but cannot create or persist a booking and is not deployed as an app. All eight cases were manually entered into the formula-backed sheet; these are manual checks, not an automated suite. The sheet is private to my account (General access: Restricted).
+The room, bookings and current time are fictional/static. The sheet calculates availability but cannot create or persist a booking and is not deployed as an app. All eight cases were manually entered into the formula-backed sheet; these are manual checks, not an automated suite. The sheet is private to my account (General access: Restricted). Screenshot: evidence/lowcode-checker.png.
 ---
 
 ## 6. Task 5 — the identical tests
