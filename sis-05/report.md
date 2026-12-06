@@ -349,6 +349,8 @@ index b8487ae..1df50c1 100644
 +
      def test_touching_endpoint_allowed(self):
 
+```
+
 ### 8.2 The second mitigation
 
 **Risk:** R2
@@ -433,6 +435,8 @@ index 1df50c1..e83891f 100644
 +        self.assertIs(can_book(1380, 1440, 540, False, [(1500, 1600)]), False)
 +
      def test_touching_endpoint_allowed(self):
+
+```
 
 ### 8.3 The final checks
 
@@ -570,4 +574,6 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L14 | The 200–300 word reflection must be written by the student in their own words. It is intentionally blank for the student to complete; the checker therefore reports 22 PASS, 1 FAIL, 0 ERROR. |
+
+The separate submission validator also reports D2–D4 because the required name, student ID, group, and GitHub fields are blank at the student's privacy choice. These are validator failures, not `check_sis.py` IDs; I have not fabricated identity values.
