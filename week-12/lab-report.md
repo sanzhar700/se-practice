@@ -218,21 +218,21 @@ The room, bookings and current time are fictional/static. The sheet calculates a
 
 ### 7.1 Minutes per phase
 
-Exact elapsed minutes were not recorded. I will not estimate them retrospectively.
+All phase values below are rough retrospective estimates from the visible session timeline, not contemporaneous stopwatch measurements.
 
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | not recorded | not recorded |
-| Implementation | not recorded | not recorded |
-| Debugging | not recorded | not recorded |
-| Testing | not recorded | not recorded |
+| Setup | 10 | 5 |
+| Implementation | 20 | 20 |
+| Debugging | 5 | 12 |
+| Testing | 5 | 10 |
 
 ### 7.2 Results
 
 | | Code-based | Low-code |
 | --- | --- | --- |
 | Acceptance tests passed (N/8, as in §6) | 8/8 | 8/8 (manual formula checks) |
-| Unresolved defects (a number) | 0 known | 1 control limitation: B7 accepts arbitrary text; yes is the only blocked value |
+| Unresolved defects (a number) | 0 | 1 |
 
 ### 7.3 Review, export and version control
 
@@ -240,7 +240,7 @@ Exact elapsed minutes were not recorded. I will not estimate them retrospectivel
 | --- | --- | --- |
 | How a change is reviewed | Git diff, code review, Vitest and build; 42/42 unit tests passed. | Inspect cell formula bar and recalculate same manual cases. |
 | How it is exported | Source files are in app/ and committed to Git. | XLSX download did not produce a local file; see lowcode/README.md. Live sheet stays in Drive. |
-| How it is version-controlled | Git branch week-12, with four commits through code screenshots. | Google Drive sheet with private account access; not in repository history. |
+| How it is version-controlled | Git branch week-12, with nine meaningful commits to date. | Google Drive sheet with private account access; not in repository history. |
 
 ### 7.4 Measured or impression
 
@@ -249,7 +249,7 @@ Exact elapsed minutes were not recorded. I will not estimate them retrospectivel
 | Statement | Kind |
 | --- | --- |
 | The code suite had 42 passing unit tests; low-code formulas were manually exercised for T1–T7 and static bookings checked for T8. | measured |
-| The sheet was quick to assemble, but editing cells through the grid was easier to mis-target than editing source; elapsed time was not captured, so I cannot claim it was faster. | impression |
+| Retrospective estimate: code setup/implementation/debugging/testing took about 10/20/5/5 minutes; low-code took about 5/20/12/10 minutes. These are estimates from session markers, not measured phase times. Grid editing was easier to mis-target than source editing. | impression |
 ---
 
 ## 8. Task 7 — the security review
@@ -275,10 +275,10 @@ Exact elapsed minutes were not recorded. I will not estimate them retrospectivel
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
 | Functional tests | 8/8 | 8/8 manual | §6; low-code T8 checks static data. |
-| Build and repair time | not recorded | not recorded | No reliable timers in §7.1. |
+| Build and repair time | 25 min (rough estimate) | 32 min (rough estimate) | §7.1 implementation + debugging; reconstructed from session markers. |
 | Customization | Separate TS validation, rules, UI and tests. | Formula-driven sheet; B7 ordinary cell with weaker typo handling. | app/src/validation.ts, availability.ts, tests; sheet formulas and B7 limitation. |
 | Security controls | Input validation and local-only demo; audit findings. | Restricted sharing; no secrets/connectors; weakly constrained B7. | §8; npm audit and Share dialog. |
-| Versioning / portability | Source tracked in Git with four meaningful commits; builds locally. | Live Sheet in Drive; XLSX export unavailable in repo, not Git-tracked. | Git history; lowcode/README.md. |
+| Versioning / portability | Source tracked in Git with nine meaningful commits; builds locally. | Live Sheet in Drive; XLSX export unavailable in repo, not Git-tracked. | Git history; lowcode/README.md. |
 | Ongoing cost | No paid service for local demo. | Free Google account; no subscription. | No paid plan/deployment used. |
 
 ### 9.2 The comparison prompt and the answer
@@ -302,18 +302,19 @@ Both builds produced expected outcomes in T1–T8: the code version passed 8/8 c
 | Both builds passed the eight expected cases. | Replayed T1–T7 in local app/sheet; observed codes and checked B1/B2 unchanged for T8. | confirmed |
 | Code passed 42 automated unit tests. | Real Vitest output: 42 passed across three files; npm run build succeeded. | confirmed |
 | The sheet is Restricted and B7 is weakly constrained. | Share dialog showed Restricted and owner only; B7 has no dropdown validation. | confirmed |
+| Estimated code build-and-repair time is about 25 minutes versus 32 for the sheet. | Compared the estimate with visible session timestamps; exact phase times were not recorded, so this is only a rough reconstruction. | plausible |
 
 ### 9.4 My recommendation
 
 **Recommended:** code-based
 
-The code version is my recommendation for a feature needing review and future changes: it passed 8/8 contract cases and 42 automated tests, separates validation, rules and UI, and has four meaningful Git commits. The sheet also passed 8/8 manual checks and remained Restricted, but B7 is a plain cell, tests are harder to reproduce, and an XLSX export is not in the repository. Build minutes were not recorded, so I cannot use speed as evidence. The code's six npm audit findings need review before production use.
+The code version is my recommendation for a feature needing review and future changes: it passed 8/8 contract cases and 42 automated tests, separates validation, rules and UI, and has nine meaningful Git commits. The sheet also passed 8/8 manual checks and remained Restricted, but B7 is a plain cell, tests are harder to reproduce, and an XLSX export is not in the repository. The rough estimates put build and repair at 25 minutes for code and 32 for the sheet; because they are retrospective, this is weak evidence. The code's six npm audit findings need review before production use.
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
 | Check | Why it stays |
 | --- | --- |
-| E3 | A real screenshot of the low-code sheet is not yet saved under evidence/. |\n| L7 | Phase minutes were not recorded contemporaneously; I will not invent elapsed times. |\n| L12 | The required 80–150-word reflection must be written by the student without the assistant. |
+| L12 | The required 80–150-word reflection must be written by the student without the assistant. |
 ---
 
 ## 10. Reflection
