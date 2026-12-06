@@ -22,6 +22,13 @@ def can_book(start, end, now, blocked, existing):
         if not isinstance(interval, (tuple, list)) or len(interval) != 2:
             return False
         existing_start, existing_end = interval
+        if not (
+            isinstance(existing_start, int) and not isinstance(existing_start, bool)
+            and isinstance(existing_end, int) and not isinstance(existing_end, bool)
+        ):
+            return False
+        if existing_start < 0 or existing_start >= existing_end or existing_end > 1440:
+            return False
         if start < existing_end and existing_start < end:
             return False
     return True

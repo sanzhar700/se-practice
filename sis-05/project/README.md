@@ -18,9 +18,9 @@ Python 3. No third-party packages or installation step are required.
 - Existing bookings are treated as minute intervals. An overlap is rejected when
   `start < existing_end and existing_start < end`; intervals that only touch are allowed.
 
-The implementation does not validate the shape, types, or bounds of entries in `existing`.
-A malformed entry can raise an exception, and an invalid reversed or out-of-day entry can be
-ignored by the overlap check. Do not pass untrusted booking records without validating them first.
+Each existing entry must be a two-item tuple or list of non-boolean integers satisfying
+`0 <= existing_start < existing_end <= 1440`. Invalid containers, shapes, types, or bounds are
+rejected with `False`.
 
 ## Run the tests
 

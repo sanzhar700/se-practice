@@ -10,6 +10,12 @@ class BookingTests(unittest.TestCase):
             self.fail(f"malformed existing interval raised {type(exc).__name__}: {exc}")
         self.assertIs(result, False)
 
+    def test_R2_reversed_existing_interval_is_rejected(self):
+        self.assertIs(can_book(660, 720, 540, False, [(700, 600)]), False)
+
+    def test_R2_out_of_day_existing_interval_is_rejected(self):
+        self.assertIs(can_book(1380, 1440, 540, False, [(1500, 1600)]), False)
+
     def test_touching_endpoint_allowed(self):
         self.assertIs(can_book(660, 720, 540, False, [(600, 660)]), True)
 

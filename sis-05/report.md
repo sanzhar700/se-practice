@@ -351,44 +351,137 @@ index b8487ae..1df50c1 100644
 
 ### 8.2 The second mitigation
 
-**Risk:** R?
+**Risk:** R2
 
-**What I changed, and what I rejected from the assistant's proposal:**
+**What I changed, and what I rejected from the assistant's proposal:** Added checks that existing interval endpoints are non-boolean integers within `0..1440` and that start is strictly before end. Invalid records now fail closed. Updated README to reflect the fixed contract. I kept the existing overlap predicate and did not add a new pattern or dependency.
 
-The test that fails before the fix (or why a test is not feasible):
+The tests that fail before the fix:
 
 ```text
-(paste here)
+FF
+======================================================================
+FAIL: test_R2_reversed_existing_interval_is_rejected (test_booking.BookingTests.test_R2_reversed_existing_interval_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/sanche/se-practice/sis-05/project/test_booking.py", line 14, in test_R2_reversed_existing_interval_is_rejected
+    self.assertIs(can_book(660, 720, 540, False, [(700, 600)]), False)
+AssertionError: True is not False
+
+======================================================================
+FAIL: test_R2_out_of_day_existing_interval_is_rejected (test_booking.BookingTests.test_R2_out_of_day_existing_interval_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/sanche/se-practice/sis-05/project/test_booking.py", line 17, in test_R2_out_of_day_existing_interval_is_rejected
+    self.assertIs(can_book(1380, 1440, 540, False, [(1500, 1600)]), False)
+AssertionError: True is not False
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=2)
 ```
 
 The diff (`git diff`):
 
-```text
-(paste here)
-```
+```diff
+diff --git a/sis-05/project/README.md b/sis-05/project/README.md
+index 67d6b86..6d740da 100644
+--- a/sis-05/project/README.md
++++ b/sis-05/project/README.md
+@@ -18,9 +18,9 @@ Python 3. No third-party packages or installation step are required.
+ - Existing bookings are treated as minute intervals. An overlap is rejected when
+   `start < existing_end and existing_start < end`; intervals that only touch are allowed.
+
+-The implementation does not validate the shape, types, or bounds of entries in `existing`.
+-A malformed entry can raise an exception, and an invalid reversed or out-of-day entry can be
+-ignored by the overlap check. Do not pass untrusted booking records without validating them first.
++Each existing entry must be a two-item tuple or list of non-boolean integers satisfying
++`0 <= existing_start < existing_end <= 1440`. Invalid containers, shapes, types, or bounds are
++rejected with `False`.
+
+diff --git a/sis-05/project/booking.py b/sis-05/project/booking.py
+index 430bddd..9722840 100644
+--- a/sis-05/project/booking.py
++++ b/sis-05/project/booking.py
+@@ -22,6 +22,13 @@ def can_book(start, end, now, blocked, existing):
+         if not isinstance(interval, (tuple, list)) or len(interval) != 2:
+             return False
+         existing_start, existing_end = interval
++        if not (
++            isinstance(existing_start, int) and not isinstance(existing_start, bool)
++            and isinstance(existing_end, int) and not isinstance(existing_end, bool)
++        ):
++            return False
++        if existing_start < 0 or existing_start >= existing_end or existing_end > 1440:
++            return False
+         if start < existing_end and existing_start < end:
+             return False
+     return True
+
+diff --git a/sis-05/project/test_booking.py b/sis-05/project/test_booking.py
+index 1df50c1..e83891f 100644
+--- a/sis-05/project/test_booking.py
++++ b/sis-05/project/test_booking.py
+@@ -10,6 +10,12 @@ class BookingTests(unittest.TestCase):
+             self.fail(f"malformed existing interval raised {type(exc).__name__}: {exc}")
+         self.assertIs(result, False)
+
++    def test_R2_reversed_existing_interval_is_rejected(self):
++        self.assertIs(can_book(660, 720, 540, False, [(700, 600)]), False)
++
++    def test_R2_out_of_day_existing_interval_is_rejected(self):
++        self.assertIs(can_book(1380, 1440, 540, False, [(1500, 1600)]), False)
++
+     def test_touching_endpoint_allowed(self):
 
 ### 8.3 The final checks
 
-The real output of the final test run (and any other check you ran):
+The real output of the final test run (`python3 -m unittest -v` from `project/`):
 
 ```text
-(paste here)
+test_121_minutes_rejected (test_booking.BookingTests.test_121_minutes_rejected) ... ok
+test_R1_malformed_existing_interval_is_rejected (test_booking.BookingTests.test_R1_malformed_existing_interval_is_rejected) ... ok
+test_R2_out_of_day_existing_interval_is_rejected (test_booking.BookingTests.test_R2_out_of_day_existing_interval_is_rejected) ... ok
+test_R2_reversed_existing_interval_is_rejected (test_booking.BookingTests.test_R2_reversed_existing_interval_is_rejected) ... ok
+test_after_midnight_rejected (test_booking.BookingTests.test_after_midnight_rejected) ... ok
+test_blocked_rejected (test_booking.BookingTests.test_blocked_rejected) ... ok
+test_booking_inside_existing_is_rejected (test_booking.BookingTests.test_booking_inside_existing_is_rejected) ... ok
+test_checks_multiple_bookings (test_booking.BookingTests.test_checks_multiple_bookings) ... ok
+test_ends_at_midnight_allowed (test_booking.BookingTests.test_ends_at_midnight_allowed) ... ok
+test_exactly_120_minutes_allowed (test_booking.BookingTests.test_exactly_120_minutes_allowed) ... ok
+test_existing_inside_request_is_rejected (test_booking.BookingTests.test_existing_inside_request_is_rejected) ... ok
+test_negative_start_rejected (test_booking.BookingTests.test_negative_start_rejected) ... ok
+test_overlap_rejected (test_booking.BookingTests.test_overlap_rejected) ... ok
+test_rejected_check_does_not_mutate_inputs (test_booking.BookingTests.test_rejected_check_does_not_mutate_inputs) ... ok
+test_repeated_check_does_not_mutate_inputs (test_booking.BookingTests.test_repeated_check_does_not_mutate_inputs) ... ok
+test_reversed_times_rejected (test_booking.BookingTests.test_reversed_times_rejected) ... ok
+test_starting_now_rejected (test_booking.BookingTests.test_starting_now_rejected) ... ok
+test_touching_endpoint_allowed (test_booking.BookingTests.test_touching_endpoint_allowed) ... ok
+test_zero_length_rejected (test_booking.BookingTests.test_zero_length_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.000s
+
+OK
 ```
 
 Tests and checks I did not run, and why:
 
-<!-- Write below this line. "None" only if it is true. -->
+- Ruff/lint and mypy/type checks: no tool or configuration is installed.
+- Build: this pure Python module has no build step.
+- CI: no workflow exists in this branch.
+- The attempted `python3 -m unittest -v` from `sis-05/` discovered zero tests because the command must run from `project/`; rerunning in the documented directory passed all 19 tests.
 
 ### 8.4 Updated scores and what remains
 
 | ID | L before | I before | Score before | L after | I after | Score after | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | |
-| | | | | | | | |
+| R1 | 2 | 2 | 4 | 1 | 2 | 2 | `test_R1_malformed_existing_interval_is_rejected` failed before the guard and passes after it; malformed shape now returns `False`. |
+| R2 | 2 | 3 | 6 | 1 | 3 | 3 | Two R2 tests failed before validation and pass after; invalid type/order/bounds now fail closed. |
 
 **Remaining limitations and trade-offs:**
 
-<!-- Write below this line -->
+The function still returns only a boolean, so callers cannot display a rejection reason. There is no linter, type check, CI or dependency audit. The assistant risk review was not run in a technically enforced read-only mode; repeat it in plain chat or Plan mode. This is a local pure function, and no production integration or real booking data was tested.
 
 ---
 
@@ -398,24 +491,20 @@ Tests and checks I did not run, and why:
 
 | Safeguard | For this project |
 | --- | --- |
-| The task | |
-| Isolation (branch or worktree) | |
-| Allowed files | |
-| Commands | |
-| Time limit | |
-| Prohibited operations | |
-| Required artifacts | |
-| Human approval, failure and rollback | |
+| The task | Add one input-validation edge case and matching regression test to the room availability checker. |
+| Isolation (branch or worktree) | Separate worktree on a new branch from the reviewed `sis-05` commit; no shared edits. |
+| Allowed files | `project/booking.py`, `project/test_booking.py`, and `project/README.md` only. |
+| Commands | From `project/`: `python3 -m unittest -v`; then `git diff --check`. No install/build command. |
+| Time limit | 10 minutes, then stop and report status even if incomplete. |
+| Prohibited operations | No secrets, production deployment, destructive commands, dependency changes, commits, pushes, or merges. |
+| Required artifacts | Short summary, reviewed diff, failing-before and passing-after test logs, build result or reason absent, residual risk notes. |
+| Human approval, failure and rollback | Human reviews every diff and log before accepting. On failure, leave the branch unmerged, report the failure, and discard the isolated worktree to roll back. |
 
 ### 9.2 Release decision
 
-**Decision:** GO / CONDITIONAL / NO-GO
+**Decision:** CONDITIONAL
 
-<!-- Keep one word above. GO is not allowed while any confirmed risk still scores 6 or more.
-     Then 80-150 words: the test evidence, the register, the readiness level. Name at least two
-     risk IDs. -->
-
-<!-- Write your justification below this line -->
+The final 19-test suite passes, including the new R1 and R2 regression cases that each failed before its fix. R1 is reduced from 4 to 2 and R2 from 6 to 3; neither confirmed risk remains at the GO prohibition threshold. I choose CONDITIONAL because the readiness audit is still Level 0: there is no configured lint/type check or CI, and the risk review did not run in a technically enforced read-only mode. The controls are explicit: do not connect this local function to campus data or production, run the test command for every change, require a human to inspect the diff, and repeat the risk review in a restricted chat before merging. R1 and R2 are mitigated with named tests; R4 and R5 remain plausible workflow risks owned by the repository maintainer.
 
 ---
 
