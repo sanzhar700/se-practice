@@ -222,6 +222,8 @@ The labels below are the assistant's evidence-based draft; before submission, in
 At least five risks, at least two `confirmed`. **Component:** a path in `project/`, or
 `missing: <check>`. **Score = L × I.**
 
+Status refers to the full cause-event-consequence. The missing CI/linter checks are observed, but no untested regression has been reproduced, so R4/R5 remain plausible risks.
+
 | ID | Category | Cause → event → consequence | Component | Evidence | Status | L | I | Score | Mitigation | Owner | Verification plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | R1 | correctness | Existing interval shape is unchecked → malformed pair raises → caller gets an exception instead of a boolean decision. | `project/booking.py:17-19` | Probe with `[(600,)]` raised `ValueError`. | confirmed | 2 | 2 | 4 | Validate each existing entry is a valid pair before comparing. | project maintainer | Add `test_R1_malformed_existing_interval`; show it fails before change and passes after. |
