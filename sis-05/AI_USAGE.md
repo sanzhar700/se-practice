@@ -11,22 +11,22 @@ including anything an AI tool produced.
 | ChatGPT in Codex desktop | not displayed | reviewed AGENTS.md content and verified its commands | no project files changed during the review |
 
 **The risk review ran in a mode where the assistant could not modify files, and `git status` showed
-no change afterwards:** yes / no
+no change afterwards:** no — no files changed, but Codex workspace write capability was available.
 
-**Every finding in report.md §5.2 was labelled after I opened the file or ran the command myself:** yes / no
+**Every finding in report.md §5.2 was labelled after I opened the file or ran the command myself:** no — assistant ran/read the checks; student must independently recheck.
 
-**Every change to `project/` was reviewed by me as a diff before I accepted it:** yes / no
+**Every change to `project/` was reviewed by me as a diff before I accepted it:** no — assistant created README.md and AGENTS.md; student review is still needed.
 <!-- Name anything you accepted without reading. -->
 
 **`AGENTS.md`: the assistant loaded it by itself / I pasted it / I did not use it with an assistant:**
-<!-- Say which. The brief asks you to disclose a pasted file. -->
+Assistant read the nested file with repository tools; automatic loading was not tested.
 
 **The weaknesses, the labels, the scores, the decisions and the reflection are my own judgement,
-written by me:** yes / no
+written by me:** no — current observations, labels, scores and pattern choice are assistant drafts; reflection is not written yet.
 
-**Every output in report.md was pasted from a real run, unedited:** yes / no
+**Every command/test output in report.md was pasted from a real run, unedited:** yes — see §§2.3 and 4.4; §8.3 is not filled yet.
 
-**No real credentials, confidential data or personal data are anywhere in `sis-05/`:** yes / no
+**No real credentials, confidential data or personal data are anywhere in `sis-05/`:** yes — name/student fields remain unfilled pending resolution of the handout's privacy instruction.
 
 **Anything I accepted from the AI without fully understanding it:**
 <!-- Name the file and the part. An honest entry here costs far less than a blank one that turns out to be untrue. -->

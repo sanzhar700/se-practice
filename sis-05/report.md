@@ -53,6 +53,24 @@ At least three. **Kind:** `test`, `lint`, `type`, `build` or `run`. **Exists:** 
 The **real** output of the baseline test run (or of running the program, if there were no tests):
 
 ```text
+test_121_minutes_rejected (test_booking.BookingTests.test_121_minutes_rejected) ... ok
+test_after_midnight_rejected (test_booking.BookingTests.test_after_midnight_rejected) ... ok
+test_blocked_rejected (test_booking.BookingTests.test_blocked_rejected) ... ok
+test_booking_inside_existing_is_rejected (test_booking.BookingTests.test_booking_inside_existing_is_rejected) ... ok
+test_checks_multiple_bookings (test_booking.BookingTests.test_checks_multiple_bookings) ... ok
+test_ends_at_midnight_allowed (test_booking.BookingTests.test_ends_at_midnight_allowed) ... ok
+test_exactly_120_minutes_allowed (test_booking.BookingTests.test_exactly_120_minutes_allowed) ... ok
+test_existing_inside_request_is_rejected (test_booking.BookingTests.test_existing_inside_request_is_rejected) ... ok
+test_negative_start_rejected (test_booking.BookingTests.test_negative_start_rejected) ... ok
+test_overlap_rejected (test_booking.BookingTests.test_overlap_rejected) ... ok
+test_rejected_check_does_not_mutate_inputs (test_booking.BookingTests.test_rejected_check_does_not_mutate_inputs) ... ok
+test_repeated_check_does_not_mutate_inputs (test_booking.BookingTests.test_repeated_check_does_not_mutate_inputs) ... ok
+test_reversed_times_rejected (test_booking.BookingTests.test_reversed_times_rejected) ... ok
+test_starting_now_rejected (test_booking.BookingTests.test_starting_now_rejected) ... ok
+test_touching_endpoint_allowed (test_booking.BookingTests.test_touching_endpoint_allowed) ... ok
+test_zero_length_rejected (test_booking.BookingTests.test_zero_length_rejected) ... ok
+
+----------------------------------------------------------------------
 Ran 16 tests in 0.000s
 
 OK
@@ -65,9 +83,9 @@ it) or `assumption` (not yet shown).
 
 | # | Weakness or missing check | Evidence | Kind |
 | --- | --- | --- | --- |
-| 1 | Candidate: no explicit validation of the shape or bounds of each existing booking interval. Decide whether this is a weakness and label it yourself. | `project/booking.py:17-19` iterates and compares supplied values without validating them. | fact (code observed; significance is your judgment) |
-| 2 | Candidate: no lint/type-check command is configured. | `ruff check sis-05/project` could not run because `ruff` is not installed; no config/manifest in baseline. | fact |
-| 3 | Candidate: function returns only a boolean, so callers cannot distinguish rejection reasons. Decide whether this matters for this project's scope. | `project/booking.py:1-20`, every rejection returns `False`. | fact (code observed; significance is your judgment) |
+| 1 | Candidate weakness: existing booking entries are not validated for pair shape or valid bounds. | `project/booking.py:17-19`; the loop unpacks and compares supplied entries directly. | fact |
+| 2 | Candidate weakness: no linter or type-checker is configured. | `command -v ruff` printed no path; there is no linter/type-check configuration in the baseline. | fact |
+| 3 | Candidate weakness: the function returns only a boolean, so callers cannot distinguish rejection reasons. | `project/booking.py:1-20`; all rejection branches return `False`. | fact |
 
 ### 2.5 Acceptance criteria
 
@@ -76,7 +94,7 @@ Three to five things that must still be true after every change, and how you che
 | ID | Must remain true | How I check it (a test, a command, a step) |
 | --- | --- | --- |
 | AC1 | Reject invalid requested interval bounds (`start < 0`, `start >= end`, or `end > 1440`). | Existing `test_booking.py` invalid-time tests and add a focused test if behavior changes. |
-| AC2 | Reject a request whose start is at or before the current time. | `test_starting_now_rejected` and a boundary test. |
+| AC2 | Reject a request whose start is at or before the current time. | `test_starting_now_rejected`; manual before-now probe returned `False` for start 539 when now is 540. |
 | AC3 | Reject a request longer than 120 minutes and allow exactly 120 minutes. | `test_121_minutes_rejected` and `test_exactly_120_minutes_allowed`. |
 | AC4 | Reject blocked rooms and overlapping intervals while allowing intervals that just touch. | `test_blocked_rejected`, `test_overlap_rejected`, `test_touching_endpoint_allowed`. |
 | AC5 | Checking availability does not mutate the supplied existing-bookings list. | `test_repeated_check_does_not_mutate_inputs` and `test_rejected_check_does_not_mutate_inputs`. |
@@ -91,7 +109,7 @@ Three to five things that must still be true after every change, and how you che
 | --- | --- |
 | File (`project/AGENTS.md` or `project/CLAUDE.md`) | `project/AGENTS.md` |
 | Created or improved? | Created for SIS 05 |
-| Does the assistant load it by itself? (`yes` / `no, I pasted it` / `not sure, I pasted it`) | no, I pasted it into the assistant context for this work |
+| Does the assistant load it by itself? (`yes` / `no, I pasted it` / `not sure, I pasted it`) | not sure; I opened the nested file with repository tools, and did not test automatic loading |
 
 ### 3.2 What it covers
 
@@ -113,23 +131,41 @@ Where each topic is in the file (the heading, or the line).
 
 ### 4.1 The maintainability problem
 
-Draft: `project/booking.py:17-19` assumes every existing booking is a valid two-item interval. The same block both unpacks input and applies overlap logic, so changing the input contract or adding validation is not separated from the decision rule. The reproduced exception makes this a concrete robustness concern; confirm whether you agree this is the maintainability problem to discuss.
+Draft maintainability problem: `project/booking.py:1-20` reports every rejection with the same boolean `False`. A future caller that needs to explain “past time”, “room blocked”, or “overlap” would have to duplicate these checks or ask for a richer result, creating pressure to keep policy in sync across callers. Today only the tests call the function, so this is a potential change pressure, not an observed defect. Confirm whether this is the right problem for your report.
 
 ### 4.2 The pattern I evaluated
 
-Candidate evaluation: Strategy would add little here because the current checker has one fixed overlap rule and no alternative policies to swap. Adapter is also not a fit because there is no external API or incompatible interface. A small validation helper could be considered, but that is not by itself a reason to introduce a named pattern. Choose and record your own final decision in §4.3.
+Strategy would let callers swap availability policies, but there is one caller-facing function and one fixed rule set; multiple strategies would add interfaces without a current use case. Adapter has no external API or incompatible interface to wrap. Neither pattern addresses the boolean result's missing rejection reason. A richer result type could be considered later if a second caller needs explanations, but no pattern is warranted for the current standalone function.
 
 ### 4.3 My decision, before and after
 
-**Decision:** not warranted (AI-drafted; student should confirm)
+**Decision:** not warranted
 
-Before: one pure `can_book` function validates the requested interval, checks time/duration/blocked state, then loops over existing intervals using the overlap predicate. After: unchanged. Strategy would create an unnecessary policy interface for one fixed rule; Adapter has no external API to adapt. The actual input-validation risk is better handled by a small focused guard and tests in Task 7 than by forcing a named pattern. No pattern refactor has been applied.
+AI-drafted decision; student review is still required. Before: the caller receives a single boolean from `can_book`, while the function checks requested time, duration, blocked state, and overlap. After: unchanged; only the existing tests call the function, and no reason-code API or policy object was added. Strategy and Adapter do not solve the current limited change pressure; they would add structure before there are multiple policies or interfaces. No pattern refactor has been applied.
 
 ### 4.4 The acceptance criteria still hold
 
 The real output of the same checks, run after the decision (`python3 -m unittest -v` from `project/`):
 
 ```text
+test_121_minutes_rejected (test_booking.BookingTests.test_121_minutes_rejected) ... ok
+test_after_midnight_rejected (test_booking.BookingTests.test_after_midnight_rejected) ... ok
+test_blocked_rejected (test_booking.BookingTests.test_blocked_rejected) ... ok
+test_booking_inside_existing_is_rejected (test_booking.BookingTests.test_booking_inside_existing_is_rejected) ... ok
+test_checks_multiple_bookings (test_booking.BookingTests.test_checks_multiple_bookings) ... ok
+test_ends_at_midnight_allowed (test_booking.BookingTests.test_ends_at_midnight_allowed) ... ok
+test_exactly_120_minutes_allowed (test_booking.BookingTests.test_exactly_120_minutes_allowed) ... ok
+test_existing_inside_request_is_rejected (test_booking.BookingTests.test_existing_inside_request_is_rejected) ... ok
+test_negative_start_rejected (test_booking.BookingTests.test_negative_start_rejected) ... ok
+test_overlap_rejected (test_booking.BookingTests.test_overlap_rejected) ... ok
+test_rejected_check_does_not_mutate_inputs (test_booking.BookingTests.test_rejected_check_does_not_mutate_inputs) ... ok
+test_repeated_check_does_not_mutate_inputs (test_booking.BookingTests.test_repeated_check_does_not_mutate_inputs) ... ok
+test_reversed_times_rejected (test_booking.BookingTests.test_reversed_times_rejected) ... ok
+test_starting_now_rejected (test_booking.BookingTests.test_starting_now_rejected) ... ok
+test_touching_endpoint_allowed (test_booking.BookingTests.test_touching_endpoint_allowed) ... ok
+test_zero_length_rejected (test_booking.BookingTests.test_zero_length_rejected) ... ok
+
+----------------------------------------------------------------------
 Ran 16 tests in 0.000s
 
 OK
@@ -141,7 +177,7 @@ OK
 
 ### 5.1 The review
 
-The files were inspected in chat as pasted/read-only context. No file was edited during the review. `git status --short --branch` showed the pre-existing untracked repository items and no new changes after the probes. The assistant was given `project/booking.py`, `project/test_booking.py`, `project/README.md`, and `project/AGENTS.md`.
+The review prompt prohibited edits and commands, and no write operation was used during the review. `git status --short --branch` showed the same pre-existing untracked items before and after, with no new changes. The assistant reviewed `project/booking.py`, `project/test_booking.py`, `project/README.md`, and `project/AGENTS.md`. Limitation: this was Codex desktop with workspace tools available, so write capability was not technically disabled. For strict compliance, repeat the review in a plain chat with the file contents pasted or in an enforced Plan mode, then update this section.
 
 What you sent, exactly:
 
@@ -166,13 +202,15 @@ These are candidate risks only. The files do not show a production deployment, a
 At least **five**, across at least **three** categories: `correctness`, `maintainability`, `security`,
 `dependency`, `agent operations`. **Label:** `confirmed`, `plausible` or `unsupported`.
 
+The labels below are the assistant's evidence-based draft; before submission, independently reopen or rerun each check and adopt the labels as your own judgment.
+
 | # | Finding (short) | Category | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Malformed existing pair can raise instead of returning a decision. | correctness | Ran the one-element tuple probe. | confirmed (assistant checked; student review pending) | `booking.py:17-19`; observed `ValueError: not enough values to unpack (expected 2, got 1)`. |
-| 2 | Reversed existing interval can be ignored by overlap logic. | correctness | Ran the reversed pair probe. | confirmed (assistant checked; student review pending) | `booking.py:17-19`; `[(700, 600)]` returned `True` for request `(660, 720)`. |
-| 3 | Boolean result does not explain rejection reason. | maintainability | Opened the function source. | candidate; student decision pending | `booking.py:1-20`; all rejection branches return `False`; whether callers need reasons is a design judgment. |
-| 4 | No project CI workflow runs tests on pushes. | agent operations | Reviewed the supplied project file list. | candidate; verify repository scope | No workflow is inside `project/`; SIS 05 is a standalone project copy. |
-| 5 | No linter or type checker is configured. | agent operations | Checked baseline configuration and `command -v ruff`. | confirmed missing check (student review pending) | No configuration/manifest and `command -v ruff` returned no path. |
+| 1 | Malformed existing pair can raise instead of returning a decision. | correctness | Ran the one-element tuple probe. | confirmed | `booking.py:17-19`; observed `ValueError: not enough values to unpack (expected 2, got 1)`. |
+| 2 | Reversed existing interval can be ignored by overlap logic. | correctness | Ran the reversed pair probe. | confirmed | `booking.py:17-19`; `[(700, 600)]` returned `True` for request `(660, 720)`. |
+| 3 | Boolean result does not explain rejection reason. | maintainability | Opened the function source. | plausible | `booking.py:1-20`; all rejection branches return `False`; whether callers need reasons is a design judgment. |
+| 4 | No CI workflow runs tests on pushes in this branch. | agent operations | Checked `git ls-tree -r --name-only HEAD` for `.github/workflows/` and reviewed `project/`. | confirmed | No tracked GitHub Actions workflow or CI configuration is present in this branch or project copy. |
+| 5 | No linter or type checker is configured. | agent operations | Checked baseline configuration and `command -v ruff`. | confirmed | No configuration/manifest and `command -v ruff` returned no path. |
 
 ---
 
@@ -186,7 +224,7 @@ At least five risks, at least two `confirmed`. **Component:** a path in `project
 | ID | Category | Cause → event → consequence | Component | Evidence | Status | L | I | Score | Mitigation | Owner | Verification plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | R1 | correctness | Existing interval shape is unchecked → malformed pair raises → caller gets an exception instead of a boolean decision. | `project/booking.py:17-19` | Probe with `[(600,)]` raised `ValueError`. | confirmed | 2 | 2 | 4 | Validate each existing entry is a valid pair before comparing. | project maintainer | Add `test_R1_malformed_existing_interval`; show it fails before change and passes after. |
-| R2 | correctness | Existing interval order is unchecked → reversed booking is ignored → an overlapping request may be reported available. | `project/booking.py:17-19` | Probe: request `(660,720)` with `[(700,600)]` returned `True`. | confirmed | 2 | 3 | 6 | Reject or fail closed on invalid existing intervals. | project maintainer | Add `test_R2_reversed_existing_interval`; show failure before and pass after. |
+| R2 | correctness | Existing interval order is unchecked → a reversed record is ignored → if it represents a real reservation, a conflicting request may be reported available. | `project/booking.py:17-19` | Probe: request `(660,720)` with `[(700,600)]` returned `True`. | confirmed | 2 | 3 | 6 | Reject or fail closed on invalid existing intervals. | project maintainer | Add `test_R2_reversed_existing_interval`; show failure before and pass after. |
 | R3 | maintainability | Only boolean outcome is returned → caller cannot identify rejection reason → future caller/UI changes may duplicate checks. | `project/booking.py:1-20` | Every reject path returns `False`; there is no current caller in project. | plausible | 1 | 1 | 1 | Keep boolean API until a caller needs reason codes. | project maintainer | Reassess when a second caller or UI needs reason-specific messaging. |
 | R4 | agent operations | No push-triggered CI → a change can be committed without automated suite feedback → regression may be found late. | `missing: CI workflow running tests on push` | No CI configuration is present in the copied project. | plausible | 2 | 2 | 4 | Add CI when the project is integrated into a hosted repository. | repository maintainer | Inspect workflow configuration and verify a test job runs on push. |
 | R5 | agent operations | No configured lint/type check → style/type issues are not automatically flagged → review effort may increase. | `missing: lint or type-check command` | `command -v ruff` returned no path; no checker configuration exists. | plausible | 2 | 1 | 2 | Select and configure a checker only if project scope warrants it. | project maintainer | Add a checker command and run it on the project. | |
@@ -195,8 +233,8 @@ At least five risks, at least two `confirmed`. **Component:** a path in `project
 
 Two confirmed risks, highest score first, each with the evidence that justifies its score.
 
-1. **R2** — proposed score 6 (L2 × I3): reproduced invalid stored interval yields `True` for a booking request; impact is serious because the result can say an occupied time is available.
-2. **R1** — proposed score 4 (L2 × I2): reproduced malformed stored interval raises `ValueError`; impact is moderate because the check fails rather than returning a decision. These rankings are AI-drafted estimates for the student to review.
+1. **R2** — proposed score 6 (L2 × I3): L2 means invalid input is possible at this public function boundary, but no real data source or frequency is known; I3 reflects the serious consequence if a corrupt booking record represents an actual reservation and is ignored, allowing a conflicting request to pass. The reversed-record probe returned `True`.
+2. **R1** — proposed score 4 (L2 × I2): malformed input is possible at the same caller-supplied boundary (L2); I2 reflects that the check raises and fails to return a decision, without evidence of a persistent or production impact. The one-element tuple probe raised `ValueError`. These scores are AI-drafted estimates for the student to review.
 
 ---
 
@@ -210,14 +248,14 @@ Two confirmed risks, highest score first, each with the evidence that justifies 
 | --- | --- | --- | --- |
 | 1a | Tests, one command | yes | `project/README.md`; `python3 -m unittest -v` passed all 16 tests. |
 | 1b | Lint or type check | no | No linter/type checker configuration; `command -v ruff` found none. |
-| 1c | Build or run from a clean copy | yes | No build needed for this library; README setup is Python 3 and standard library. Unit test command works in copied project. |
+| 1c | Build or run from a clean copy | yes | Copied only `README.md`, `booking.py`, and `test_booking.py` to a temporary clean directory; README command `python3 -m unittest -v` passed all 16 tests there. |
 | 1d | Pinned dependencies | yes | No third-party dependencies; standard library only. |
-| 2a | README accurate | yes | `project/README.md`; documented unittest command was run successfully. |
-| 2b | Reproducible setup | yes | README says Python 3 and no installation step; tests use only standard library. |
+| 2a | README accurate | yes | `project/README.md`; its documented unittest command was run successfully from the clean temporary copy. |
+| 2b | Reproducible setup | yes | README specifies Python 3, no installation, and the test command; that command passed in a clean copy of the tracked project files using only the standard library. |
 | 2c | `AGENTS.md` with safe commands and forbidden actions | yes | `project/AGENTS.md` has exact test/run commands and all four prohibitions. |
 | 3a | CI | no | No push-triggered workflow in the copied project. |
 | 3b | Logging an agent can read | no | Pure function returns booleans and emits no logs; tests give readable assertion output. |
-| 3c | Security safeguards | yes (limited) | Input checks exist for requested `start`, `end`, `now` and interval bounds at `booking.py:3-14`; existing interval entries are not validated. |
+| 3c | Security safeguards | yes | Limited input validation covers requested `start`, `end`, `now` and request bounds at `booking.py:3-14`; existing interval entries are not validated, and there is no separate secret scan or dependency audit. |
 | 3d | Review gate before merge | yes | `project/AGENTS.md` says no commit/push/merge/release before human review. |
 
 ### 7.2 The level and the missing evidence
@@ -370,11 +408,11 @@ At least **three** complete exchanges.
 | --- | --- |
 | Tool and date | ChatGPT in Codex desktop, 2026-12-06 |
 | Exact model | not displayed |
-| Prompt (summary) | Read-only review request: compare `project/AGENTS.md` with the project README and source; check the required topics, the four forbidden actions, and whether the documented commands fit the project; do not modify files or claim unrun commands were tested. |
-| Output I used | The file covers purpose, architecture, setup, safe commands, conventions, test expectations, forbidden actions, and a human review gate. The commands use Python's standard library and target the actual project files. |
-| Problems I found in it | A content review cannot prove a command ran successfully. The project has no linter/type checker, which is disclosed rather than listed as an existing command. |
-| Changes I made | No source change from this review. Recorded the file coverage in §3 and the lint gap in §§2 and 7. |
-| How I verified it | Ran `python3 -m unittest -v` and `python3 test_booking.py` from `project/`; each passed 16 tests. Ran the AGENTS import example; it printed `True`. |
+| Prompt (summary) | User supplied the SIS 05 brief and repository path and asked the assistant to begin the work. The assistant was asked to include the required agent instructions in the selected project. |
+| Output I used | A project-specific `AGENTS.md` draft covering purpose, architecture, setup, safe commands, conventions, tests, four forbidden actions, and human review. |
+| Problems I found in it | The tool cannot be assumed to auto-load a nested `project/AGENTS.md`; an explicit file read was needed. No linter/type-check command exists, so the file states this gap rather than inventing one. |
+| Changes I made | Created `project/AGENTS.md` and recorded its topics and loading uncertainty in §3. |
+| How I verified it | Reviewed the file headings and ran its three safe commands: `python3 -m unittest -v`, `python3 test_booking.py`, and the import example (which printed `True`). |
 
 ### 11.4 Checks I am keeping as FAIL or ERROR
 
