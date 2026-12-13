@@ -370,6 +370,9 @@ Latest `python3 tests/check_workflow.py`: 14 PASS, 7 FAIL, 0 ERROR on commit `3e
 
 ## 10. Reflection
 
+**Submission PR (`week-13` → `main`):** https://github.com/sanzhar700/se-practice/pull/19 — open; leave open for grading.
+
+
 <!-- 80-150 words, in your own words, without the assistant: what the collaboration prevented or
      improved. Name at least one issue (#4), case (C3) or review comment.
      Worthless: "Code review is important and teamwork helps. AI was useful."
