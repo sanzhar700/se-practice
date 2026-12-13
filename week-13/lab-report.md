@@ -189,7 +189,7 @@ C7: unchanged [{"start":600,"end":660},{"start":840,"end":900}]
 ### 5.3 Before and after
 
 <!-- What evidence/before.png and evidence/after.png show. Write below this line -->
-Not captured yet. Genuine browser screenshots still need to be saved as `evidence/before.png` and `evidence/after.png`.
+`evidence/before.png` shows the baseline result for 09:00, 11:30 and 121 minutes: `too_long` with the old message. `evidence/after.png` is still missing.
 
 ---
 
@@ -366,7 +366,7 @@ Latest `python3 tests/check_workflow.py`: 11 PASS, 10 FAIL, 0 ERROR. Every remai
 | --- | --- |
 | A1 | The regression implementation and test are only on `fix/duration-feedback`; NO MERGE means they are not on `week-13`. |
 | E1 | GitHub issue list/board could not be created; only local drafts exist, so no real `issues.png`. |
-| E2 | Genuine browser captures were not saved; `before.png` and `after.png` are missing. |
+| E2 | `before.png` was supplied and saved; a genuine `after.png` is still missing. |
 | E3 | No GitHub PR/review conversation exists to capture; `pr-*.png` is missing. |
 | L1 | No reviewer or classmate PR is available to supply the other two usernames. |
 | L3 | GitHub issues could not be created; real issue numbers and a GitHub link are unavailable. |
