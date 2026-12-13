@@ -360,11 +360,12 @@ Create a bounded task for the regression-test draft (Issue 2 in `evidence/issues
 
 Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run is clean.
 
-Latest `python3 tests/check_workflow.py`: 11 PASS, 10 FAIL, 0 ERROR. Every remaining FAIL is listed below.
+Latest `python3 tests/check_workflow.py`: 10 PASS, 11 FAIL, 0 ERROR. Every remaining FAIL is listed below.
 
 | Check | Why it stays |
 | --- | --- |
 | A1 | The regression implementation and test are only on `fix/duration-feedback`; NO MERGE means they are not on `week-13`. |
+| A4 | `npm ci` left an ignored, untracked `app/node_modules/` for the local app. It is not committed; remove it after taking the after screenshot before the final clean-app check. |
 | E1 | GitHub issue list/board could not be created; only local drafts exist, so no real `issues.png`. |
 | E2 | `before.png` was supplied and saved; a genuine `after.png` is still missing. |
 | E3 | No GitHub PR/review conversation exists to capture; `pr-*.png` is missing. |

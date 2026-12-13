@@ -43,11 +43,11 @@ checker:
   # They must add up to the number of checks it runs (21).
   # Report them as they came out.
   # A FAIL you report and explain in lab-report.md costs you nothing extra. A hidden one costs the criterion.
-  pass: 11
-  fail: 10
+  pass: 10
+  fail: 11
   error: 0
-  commit: "ed5f30c"
-  known_fails: [A1, E1, E2, E3, L1, L3, L6, L7, L8, L13]
+  commit: "917399c"
+  known_fails: [A1, A4, E1, E2, E3, L1, L3, L6, L7, L8, L13]
 
 review_findings:
   # Three or more facts the workflow taught you. One line each, and each one names what it is
