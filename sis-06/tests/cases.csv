@@ -1,0 +1,9 @@
+id,category,capacity,confirmed,request,expected
+T1,normal,12,3,2,ACCEPT; 7 remain
+T2,boundary,12,0,1,ACCEPT; 11 remain
+T3,boundary,12,8,4,ACCEPT; 0 remain
+T4,boundary,12,3,0,INVALID; request must be 1-4
+T5,boundary,12,3,5,INVALID; request must be 1-4
+T6,invalid,12,13,1,INVALID; confirmed cannot exceed capacity
+T7,repeated,12,3,2,repeat T1 and compare outputs without mutation
+T8,error,twelve,3,1,ERROR; identify capacity as needing a whole number
