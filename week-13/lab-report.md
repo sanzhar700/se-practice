@@ -337,9 +337,11 @@ Create a bounded task for the regression-test draft (Issue 2 in `evidence/issues
 `git log --oneline --graph -n 12` on `week-13`, after the decision:
 
 ```text
+* db17191 Record the final NO MERGE branch history
 * 6bb20e7 Document workflow checks and NO MERGE decision
 * 5972253 Prepare duration-feedback review package
 * 674e484 week-13: establish reproducible baseline
+* 5dbf02c Initial commit
 ```
 
 ### 9.4 The evidence trace
@@ -357,6 +359,8 @@ Create a bounded task for the regression-test draft (Issue 2 in `evidence/issues
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
 Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run is clean.
+
+Latest `python3 tests/check_workflow.py`: 11 PASS, 10 FAIL, 0 ERROR. Every remaining FAIL is listed below.
 
 | Check | Why it stays |
 | --- | --- |
