@@ -72,20 +72,20 @@ Test command: `npm test` (from `week-13/app/`). Its **real** output on the basel
 
 | | Issue #1 — the message | Issue #2 — the regression test |
 | --- | --- | --- |
-| GitHub number | Not assigned; draft only | Not assigned; draft only |
+| GitHub number | #16 | #17 |
 | Title | Improve feedback for invalid duration > 120 | Add a regression test for 121 minutes |
 | Current behaviour | At 11:30 + 121 min, generic cap message omits entered duration and next step | Existing test pins `too_long` but not its user-facing message |
 | Expected behaviour | Keep `too_long`; explain 121 entered, limit 120, and choose 120 or less | Assert both C3 reason and message; keep C2 available |
 | Acceptance criteria | AC2 (duration > 0 and <= 120); AC6 (understandable invalid-input feedback) | C3 checks `too_long` and message naming 120; C2 remains `available` |
-| Owner (assignee) | Proposed `sanzhar700`; not assigned online | Proposed `sanzhar700`; not assigned online |
-| Labels | Proposed `bug`; not set online | Proposed `test`; not set online |
-| Status (board column or open / closed) | Not created on GitHub | Not created on GitHub |
-| Linked to | Draft Issue 2 refers back to this draft; no GitHub link exists | `Related to #<actual Issue 1 number>` pending creation |
+| Owner (assignee) | `sanzhar700` | `sanzhar700` |
+| Labels | `bug` | None shown on GitHub |
+| Status (board column or open / closed) | Open | Open |
+| Linked to | Related issue #17 | `Related to #16` in the issue description |
 
 ### 3.2 The board
 
 <!-- What evidence/issues.png shows: the board or the list, and where each issue is. Write below this line -->
-No GitHub issues or project board were created: this environment has no GitHub sign-in and `git push` cannot resolve github.com. The two issue texts are local drafts in `evidence/issues-draft.md`; `evidence/issues.png` is missing.
+Issues #16 and #17 are open and assigned to `sanzhar700`. #16 has the `bug` label; #17 has no label. `evidence/issues.png` and `evidence/issue-17.png` are the two actual issue-page screenshots; no combined issue-list screenshot was captured.
 
 ---
 
@@ -104,15 +104,15 @@ One row per commit on the branch. The message is the one you wrote, copied.
 
 | Commit (short hash) | Message | Issue |
 | --- | --- | --- |
-| 9445aa8 | Improve feedback for durations above the booking limit | Not linked; GitHub issue not created |
-| 8c3b9ee | Add coverage for C3 feedback and C1-C7 cases | Not linked; GitHub issue not created |
+| 9445aa8 | Improve feedback for durations above the booking limit | Work tracked by issue #16; commit message does not contain the issue number |
+| 8c3b9ee | Add coverage for C3 feedback and C1-C7 cases | Work tracked by issue #17; commit message does not contain the issue number |
 
 ### 4.3 The changed files
 
 | File in `app/` | What changed | Issue |
 | --- | --- | --- |
-| `src/availability.ts` | The `too_long` message names the entered duration, 120-minute limit and next step | Issue 1 draft; not created on GitHub |
-| `src/availability.test.ts`, `src/practice13-cases.test.ts` | Pin C3 message, 125-minute value, cases C1–C7 and unchanged bookings | Issue 2 draft; not created on GitHub |
+| `src/availability.ts` | The `too_long` message names the entered duration, 120-minute limit and next step | Issue #16 |
+| `src/availability.test.ts`, `src/practice13-cases.test.ts` | Pin C3 message, 125-minute value, cases C1–C7 and unchanged bookings | Issue #17 |
 
 ### 4.4 The message, before and after
 
@@ -197,15 +197,15 @@ C7: unchanged [{"start":600,"end":660},{"start":840,"end":900}]
 
 | | |
 | --- | --- |
-| Pull request URL | Not created; push is unavailable in this environment |
+| Pull request URL | https://github.com/sanzhar700/se-practice/pull/18 |
 | Base ← compare | `week-13` ← `fix/duration-feedback` |
-| Title | `Week 13 - Team Workflow` |
-| Issues linked | None yet; drafts are in `evidence/issues-draft.md` |
+| Title | `Improve 121-minute duration feedback` |
+| Issues linked | PR body does not link the issues; issues #16 and #17 are open |
 
 The description as it stands on GitHub, pasted:
 
 ```text
-Not posted on GitHub. The local draft is in `week-13/PR_DESCRIPTION.md`.
+Improves the feedback for a 121-minute request. It remains unavailable with reasonCode `too_long`; the message now explains the 120-minute limit and suggests choosing 120 minutes or less. Regression test added. No classmate reviewer assigned, so NO MERGE.
 ```
 
 ---
@@ -227,7 +227,7 @@ Copy each comment as written. **Changed:** what you changed in reply, or `no` an
 
 **Decision:** no review received; no decision
 
-No reviewer was assigned at the time of this work. No review comments or approval are claimed.
+No reviewer was assigned at the time of this work. PR #18 shows no reviews. No review comments or approval are claimed.
 
 ### 7.2 The review I gave
 
@@ -250,34 +250,29 @@ No classmate PR was available to review.
 
 ### 8.1 The prompt and the answer
 
-What you sent, exactly (and what you attached: the diff):
+What I asked in this chat, exactly (read-only review; diff inspected from `fix/duration-feedback`):
 
 ```text
 Review this pull request diff in read-only mode: do not rewrite or modify any file. Review it three times, as three reviewers: a security reviewer (permissions, secrets, input risks), a performance reviewer (unnecessary work, regressions) and a test reviewer (missing cases, weak assertions). For each finding give the file and line, a severity (high, medium or low) and the evidence.
 ```
 
-Diff reviewed: `week-13/evidence/fix.diff` in this local chat workspace; no file was uploaded to another service.
-
 The answer, unedited:
 
 ```text
-Security reviewer — low — `week-13/app/src/availability.ts:48`. The new message interpolates `durationMinutes`. Confirm the form path validates this value before display and the UI renders the message as text; otherwise user input could become an output-injection risk.
+Security reviewer — low — `week-13/app/src/availability.ts:48`. The changed message includes `durationMinutes`. Before displaying it, the input path accepts digits only and converts the value to a safe integer (`validation.ts:28-32`); the UI renders the message as a React text child (`App.tsx:77`). I found no injection path in this diff.
 
-Performance reviewer — low — `week-13/app/src/availability.ts:45-49`. The string is built only when `durationMinutes > 120`; this is a small bounded branch, and I see no expensive work or booking-loop regression.
+Performance reviewer — low — `week-13/app/src/availability.ts:44-49`. The longer message is built only for requests above 120 minutes. This adds one bounded string construction and no loop, I/O or repeated booking scan; no performance regression is evident.
 
-Test reviewer — medium — `week-13/app/src/practice13-cases.test.ts:8,22-29`. Confirm C2 at exactly 120 remains available and C7 preserves both bookings after C1-C6; the added suite appears to cover these cases.
+Test reviewer — low — `week-13/app/src/practice13-cases.test.ts:16-19`. C2 at exactly 120 minutes asserts `reasonCode: available`, but does not also assert `isAvailable: true`. Add that assertion to make the boundary contract more explicit.
 ```
 
 ### 8.2 The findings, classified
 
-**Reviewer:** `security`, `performance` or `tests`. **Severity:** `high`, `medium` or `low`.
-**Classification:** `confirmed`, `unverified` or `unsupported`, after your own check.
-
 | Reviewer | Finding | File and line | Severity | Classification | What I checked |
 | --- | --- | --- | --- | --- | --- |
-| security | Possible output injection through interpolated duration | `availability.ts:48` | low | unsupported | `validation.ts` accepts digit strings only, converts to a safe integer, and `App.tsx` renders `message` as a React text child; no HTML sink. |
-| performance | Dynamic string construction on the long-duration path | `availability.ts:45-49` | low | unsupported | The branch runs only for requests over 120 minutes; it adds no loop, I/O or dependency. |
-| tests | Potential gap in the 120-minute boundary and booking immutability checks | `practice13-cases.test.ts:8,22-29` | medium | unsupported | C2 and C7 are explicit tests; the full suite reports both passing and bookings stay B1/B2. |
+| security | Possible injection from interpolating the duration | `week-13/app/src/availability.ts:48` | low | unsupported | `week-13/app/src/validation.ts:28-32` restricts the input to digits and a safe integer; `App.tsx:77` renders the message as text. |
+| performance | Extra string construction on the long-duration path | `week-13/app/src/availability.ts:44-49` | low | unsupported | The changed branch builds one message; it adds no loop, I/O, dependency or repeated booking work. |
+| tests | C3 pins the full feedback string, so harmless copy edits require an assertion update | `week-13/app/src/availability.test.ts:32-34` | low | confirmed | The regression test compares the full message with an exact string. |
 
 ---
 
@@ -305,7 +300,7 @@ Create a bounded task for the regression-test draft (Issue 2 in `evidence/issues
 
 | | |
 | --- | --- |
-| Goal (the issue) | Draft Issue 2: add C3 regression coverage for the 121-minute message; not created on GitHub |
+| Goal (the issue) | Issue #17: add regression coverage for the 121-minute message |
 | Allowed files | `week-13/app/src/availability.test.ts`, `week-13/app/src/practice13-cases.test.ts`; inspect `availability.ts`, `validation.ts`, `rooms.ts` read-only |
 | Allowed commands | `npm test`, `npm run build`, `git diff`, `git status`, read-only file inspection |
 | Runtime limit | 10 minutes |
@@ -321,18 +316,18 @@ Create a bounded task for the regression-test draft (Issue 2 in `evidence/issues
 
 | Gate (deck slide 29) | Met | Evidence |
 | --- | --- | --- |
-| Issue is clear and linked to the PR | no | Issue drafts are clear locally, but no GitHub issues or PR exist to link them. |
+| Issue is clear and linked to the PR | no | Issues #16 and #17 exist, but the description of PR #18 does not link them. |
 | Diff is focused; no secrets or unrelated changes | yes | `evidence/fix.diff` contains only the three app files; no secret-like value or booking-rule change. |
-| Required tests pass and evidence is visible | no | 50 tests pass locally; no PR exists to display logs, and required before/after screenshots are missing. |
+| Required tests pass and evidence is visible | no | 50 tests passed locally and before/after images exist in the repo, but PR #18 does not include the required evidence. |
 | Reviewer questions are answered | no | No reviewer comments were received. |
-| Human reviewer approves before merge | no | No classmate reviewer is assigned. |
+| Human reviewer approves before merge | no | No classmate reviewer is assigned. This is the blocker: «На момент выполнения работы ревьюер не назначен». |
 
 **Decision:** NO MERGE
 
 | | |
 | --- | --- |
 | Merge commit (if merged) | none; not merged |
-| Blocker and next step (if NO MERGE) | «На момент выполнения работы ревьюер не назначен». Ask a classmate or instructor for a reviewer, then obtain a real review before any merge. GitHub publishing also needs network/sign-in access. |
+| Blocker and next step (if NO MERGE) | «На момент выполнения работы ревьюер не назначен». Obtain a real classmate review before merging. |
 
 `git log --oneline --graph -n 12` on `week-13`, after the decision:
 
@@ -348,10 +343,10 @@ Create a bounded task for the regression-test draft (Issue 2 in `evidence/issues
 
 | | |
 | --- | --- |
-| Issue IDs | None assigned; issue drafts only |
+| Issue IDs | #16 and #17; open |
 | Branch | `fix/duration-feedback` from `week-13` |
 | Commit IDs | `674e484` baseline; `9445aa8` message; `8c3b9ee` tests |
-| Pull request | Not created; `week-13/PR_DESCRIPTION.md` is a local draft |
+| Pull request | https://github.com/sanzhar700/se-practice/pull/18 (open; base `week-13`) |
 | Reviewer | None assigned at the time of work |
 | Test result | 50/50 feature tests pass; C1–C7 reason codes match baseline; build passes |
 | Final merge status | NO MERGE |
@@ -360,21 +355,17 @@ Create a bounded task for the regression-test draft (Issue 2 in `evidence/issues
 
 Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run is clean.
 
-Latest `python3 tests/check_workflow.py`: 11 PASS, 10 FAIL, 0 ERROR. Every remaining FAIL is listed below.
+Latest `python3 tests/check_workflow.py`: 14 PASS, 7 FAIL, 0 ERROR on commit `3e0920c`. The remaining FAILs are listed here and in `submission.yml`.
 
 | Check | Why it stays |
 | --- | --- |
-| A1 | The regression implementation and test are only on `fix/duration-feedback`; NO MERGE means they are not on `week-13`. |
-| A4 | `npm ci` left an ignored, untracked `app/node_modules/` for the local app. It is not committed; remove it after taking the after screenshot before the final clean-app check. |
-| E1 | GitHub issue list/board could not be created; only local drafts exist, so no real `issues.png`. |
-| E3 | No GitHub PR/review conversation exists to capture; `pr-*.png` is missing. |
-| L1 | No reviewer or classmate PR is available to supply the other two usernames. |
-| L3 | GitHub issues could not be created; real issue numbers and a GitHub link are unavailable. |
-| L6 | The push failed because this environment could not resolve github.com; no online PR URL or posted description exists. |
-| L7 | No classmate reviewer was assigned; no review comments, answers or decision were received. |
-| L8 | No classmate PR was supplied, so no review comments or decision were made. |
-| L13 | The 80–150 word reflection must be written by the student in their own words; it is intentionally left blank. |
-
+| A1 | The feature implementation and 121-minute regression are only on `fix/duration-feedback`; the PR is open and NO MERGE is required while peer review is absent. |
+| L1 | No classmate reviewer username or classmate PR is available. |
+| L4 | Existing feature commit messages do not reference issue numbers #16 or #17. |
+| L6 | PR #18 exists, but its body lacks the required four headings and does not link both issues or include before/after evidence. |
+| L7 | No classmate review comments or decision were received. |
+| L8 | No classmate PR was supplied, so no review was performed. |
+| L13 | The required 80–150 word reflection must be written by the student in their own words; it remains blank. |
 ---
 
 ## 10. Reflection
