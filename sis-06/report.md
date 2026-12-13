@@ -1,7 +1,7 @@
 # SIS #06 — Report
 
 **Name:** Sanzhar Sansyzbayev
-**Group:** not confirmed
+**Group:** Monday 16:00 (as provided by the student)
 **Date:** 13 December 2026
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
@@ -17,10 +17,10 @@ grader find your answers by them. You can add rows to any table, but never remov
 | The feature (one line) | Decide whether 1–4 requested seats can be accepted without changing stored attendance. |
 | Starting version (`new`, or the commit hash of the unchanged starting version) | new |
 | Code-based stack (language, framework) | Python 3, standard library |
-| Low-code platform and plan | LibreOffice Calc, free desktop application (to be verified) |
+| Low-code platform and plan | LibreOffice Calc, free local desktop; LibreOfficeDev 26.8.0.0.alpha0 calculation engine |
 | Assistant (tool) | ChatGPT (Codex) |
-| Exact model (with its version, or `not displayed`) | GPT-6; exact build not displayed |
-| Environment (OS, browser, editor, runtime versions) | macOS; Chrome; VS Code; Python version to record before implementation |
+| Exact model (with its version, or `not displayed`) | GPT-6 (exact build not displayed) |
+| Environment (OS, browser, editor, runtime versions) | macOS; Chrome; VS Code; Python 3.14.6; Node v24.15.0 |
 
 ---
 
@@ -47,6 +47,18 @@ and one `failure`.
 
 ---
 
+### 2.3 Feature contract
+
+| Part | Contract |
+| --- | --- |
+| Inputs | capacity: whole number 1–500; confirmed: whole number 0–capacity; request: whole number 1–4. |
+| Outputs | ACCEPT, FULL, INVALID or ERROR; remaining before/after where meaningful; readable message. No reservation or saved state. |
+| Rules | Validate types and ranges first. Accept iff request ≤ capacity − confirmed; calculate remaining-after for display only. |
+| Error feedback | Missing or non-whole values return ERROR naming the field. Out-of-range capacity, negative/over-capacity confirmed, or request outside 1–4 returns INVALID. |
+| 1 | capacity=12, confirmed=3, request=2 | ACCEPT: 2 seats; 7 remain. |
+| 2 | capacity=12, confirmed=11, request=2 | FULL: only 1 seat remains. |
+| 3 | capacity=12, confirmed=13, request=1 | INVALID: Confirmed attendees cannot exceed capacity. |
+
 ## 3. Task 2 — code-based implementation
 
 ### 3.1 Structure
@@ -55,21 +67,23 @@ The file in `code/` for each part (add the function name if you like: `code/logi
 
 | Part | File in `code/` | What it does |
 | --- | --- | --- |
-| Input validation | | |
-| Core logic | | |
-| User-facing output | | |
+| Input validation | code/validation.py — validate_inputs | Parses whole numbers and enforces ranges. |
+| Core logic | code/logic.py — decide | Computes availability without changing stored state. |
+| User-facing output | code/presentation.py — render; code/app.py — check/main | Produces messages and CLI result. |
 
 ### 3.2 Build and run
 
 The commands, exactly as in `code/README.md`:
 
 ```text
-(paste here)
+cd sis-06/code
+python3 app.py --capacity 12 --confirmed 3 --request 2
+python3 -m unittest discover -s sis-06/tests -p test_code.py -v
 ```
 
 ### 3.3 Demonstration
 
-<!-- Name the screenshot(s) in evidence/ (code-....png) and say what each shows. Write below this line -->
+No genuine evidence/code-....png was captured. The local native-app UI service was unavailable; CLI outputs were run in the terminal and recorded in section 5. A true terminal screenshot is still required; the Calc PDF render is not a code screenshot.
 
 ### 3.4 AI prompts, edits and my own decisions
 
@@ -78,9 +92,9 @@ The commands, exactly as in `code/README.md`:
 
 | # | Kind | What | Why |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | prompt | Implement Event Seat Checker from the committed contract in separate validation, logic, output and CLI modules; standard library only. | Keeps code traceable to pre-written cases and avoids persistence. |
+| 2 | edit | Added a missing-capacity regression check after review reproduced an uncaught TypeError. | Preserves evidence of the defect before the final fix. |
+| 3 | decision | Keep the feature read-only, use fictional counts, and avoid accounts or persistence. | Limits data exposure; the student must confirm this design choice. |
 
 ---
 
@@ -90,10 +104,10 @@ The commands, exactly as in `code/README.md`:
 
 | | |
 | --- | --- |
-| Platform | |
-| Plan (`free` and its name) | |
-| Built-in AI used? (`no` / `yes`: what it generated) | |
-| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | |
+| Platform | LibreOffice Calc; local headless Calc calculation was used. |
+| Plan (`free` and its name) | free local desktop installation; no subscription or account. |
+| Built-in AI used? (`no` / `yes`: what it generated) | no. |
+| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | event_seat_cases.xlsx and event_seat_cases.csv. |
 
 ### 4.2 Configuration
 
@@ -101,22 +115,21 @@ How each part of the contract (§2.3) is configured in the builder.
 
 | Part | How I configured it |
 | --- | --- |
-| Inputs | |
+| Inputs | Columns C–E contain capacity, confirmed count and request; rows T1–T8 use fictional values. |
 | Rules | Validate all inputs; accept iff request ≤ capacity − confirmed; do not mutate or persist attendance. |
 | Outputs | status (`ACCEPT`, `FULL`, `INVALID`, `ERROR`), remaining before and after, explanatory message. |
-| Sample data | |
-| Expressions | |
+| Sample data | Rows T1–T8 use the exact shared inputs and expected results in section 5. |
+| Expressions | Formulas F–I validate, choose a status, compute remaining seats and format a message; J compares T1 with T7. |
 
 ### 4.3 Restrictions and workarounds
 
 | Restriction | Workaround |
 | --- | --- |
-| | |
+| CSV import has no styled layout; available LibreOfficeDev is alpha. | Keep formulas and cases in the editable XLSX; recalculate and export through Calc. |
 
 ### 4.4 Incomplete, mocked or simulated
 
-<!-- Everything in the low-code version that is incomplete, mocked or simulated, clearly labelled.
-     "None" only if it is true. Write below this line -->
+The eight results were calculated by Calc formulas and exported through its headless engine; they were not typed or simulated. The PNGs are PDF-rendered Calc output, not desktop UI screenshots. A true Calc UI screenshot is still missing; the available build is alpha.
 
 ---
 
@@ -128,14 +141,14 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | normal | capacity=12, confirmed=3, request=2 | ACCEPT; 7 remain | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| T2 | boundary | capacity=12, confirmed=0, request=1 | ACCEPT; 11 remain | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| T3 | boundary | capacity=12, confirmed=8, request=4 | ACCEPT; 0 remain | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| T4 | boundary | capacity=12, confirmed=3, request=0 | INVALID; request must be 1–4 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| T5 | boundary | capacity=12, confirmed=3, request=5 | INVALID; request must be 1–4 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| T6 | invalid | capacity=12, confirmed=13, request=1 | INVALID; confirmed cannot exceed capacity | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| T7 | repeated | Run T1 twice without changing inputs | Same ACCEPT result both times; no state mutation | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| T8 | error | capacity="twelve", confirmed=3, request=1 | ERROR; identify capacity as needing a whole number | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| T1 | normal | capacity=12, confirmed=3, request=2 | ACCEPT; 7 remain | ACCEPT: 2 seats; 7 remain. | PASS | ACCEPT: 2 seats; 7 remain. | PASS |
+| T2 | boundary | capacity=12, confirmed=0, request=1 | ACCEPT; 11 remain | ACCEPT: 1 seat; 11 remain. | PASS | ACCEPT: 1 seat; 11 remain. | PASS |
+| T3 | boundary | capacity=12, confirmed=8, request=4 | ACCEPT; 0 remain | ACCEPT: 4 seats; 0 remain. | PASS | ACCEPT: 4 seats; 0 remain. | PASS |
+| T4 | boundary | capacity=12, confirmed=3, request=0 | INVALID; request must be 1–4 | INVALID: Request 1 to 4 seats. | PASS | INVALID: Request 1 to 4 seats. | PASS |
+| T5 | boundary | capacity=12, confirmed=3, request=5 | INVALID; request must be 1–4 | INVALID: Request 1 to 4 seats. | PASS | INVALID: Request 1 to 4 seats. | PASS |
+| T6 | invalid | capacity=12, confirmed=13, request=1 | INVALID; confirmed cannot exceed capacity | FULL: only -1 seats remain. | FAIL | INVALID: Confirmed attendees cannot exceed capacity. | PASS |
+| T7 | repeated | Run T1 twice without changing inputs | Same ACCEPT result both times; no state mutation | ACCEPT: 2 seats; 7 remain both times. | PASS | ACCEPT: 2 seats; 7 remain both times; Calc says T1 and T7 match. | PASS |
+| T8 | error | capacity="twelve", confirmed=3, request=1 | ERROR; identify capacity as needing a whole number | ERROR: Capacity must be a whole number. | PASS | ERROR: Capacity must be a whole number. | PASS |
 
 ---
 
@@ -145,18 +158,24 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 How you made sure the assistant made no automatic changes, and what it was given:
 
-<!-- Write below this line -->
+The review was requested as text-only and read-only. I compared git status before and after and reproduced candidate behaviors with local tests. The assistant received four source files and the acceptance criteria.
 
 What you sent, exactly:
 
 ```text
-(paste here)
+Review only these four Python files and acceptance criteria. This is a READ-ONLY review: do not modify, write, or change any file. Assess correctness, security, maintainability, testing, and failure handling. Give at least five candidate findings with short reasons and exact file or test evidence. Label each confirmed, plausible, or unsupported; do not call an unverified concern confirmed.
 ```
 
 The answer, pasted unedited:
 
 ```text
-(paste here)
+1. Correctness — confirmed. validate_inputs() rejects negative confirmed counts but does not reject confirmed > capacity. With capacity=12, confirmed=13 and request=1, T6 returns “FULL: only -1 seats remain.” This violates AC5; the request must be INVALID and must not expose a negative availability count.
+2. Failure handling — confirmed. _whole_number() catches ValueError but not TypeError. Calling check(None, 3, 1) raises an uncaught TypeError instead of readable ERROR, contrary to AC6. The CLI marks --capacity required, but check() accepts an object and AC6 includes missing input.
+3. Security, shell injection — unsupported. The code does not invoke a shell or subprocess. CLI values are parsed as numbers before output; the hostile string test returns an ERROR and is not executed.
+4. Security, XSS — unsupported for this implementation. There is no HTML or browser sink: presentation.py writes plain terminal text. This is not evidence about a future web wrapper.
+5. Correctness, exact-fit boundary — unsupported. The concern that a request equal to remaining capacity is rejected is contradicted by T3, which accepts 4 requested seats when 4 remain and returns 0 remaining.
+
+Read-only review scope: correctness, security, maintainability, testing, and failure handling. I did not edit files.
 ```
 
 ### 6.2 The findings, investigated
@@ -167,11 +186,11 @@ evidence names a file in `code/` or a test case (T1…).
 
 | # | Finding (short) | Area | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | Capacity above confirmed count exposes a negative remaining number. | correctness | Ran T6 and read validation.py. | confirmed | validation.py; T6 returns FULL with -1 remaining. |
+| 2 | Missing capacity raises uncaught TypeError. | failure handling | Ran check(None, 3, 1); inspected _whole_number. | confirmed | validation.py; reproduced TypeError. |
+| 3 | Shell injection risk. | security | Inspected imports and ran a script-shaped capacity string. | unsupported | app.py has no shell/subprocess; input returns ERROR. |
+| 4 | XSS risk in output. | security | Inspected output path and hostile-string run. | unsupported | presentation.py writes plain terminal text; no HTML sink. |
+| 5 | Exact-fit request might be rejected. | correctness | Ran T3 with exactly 4 available. | unsupported | T3 passed with 0 remaining. |
 
 ### 6.3 The first fix
 
@@ -217,10 +236,10 @@ The re-test (the real output, or the T-cases run again and their results):
 
 | Element | For this application |
 | --- | --- |
-| Assets | |
-| Trust boundaries | |
-| Attack surfaces | |
-| Likely misuse | |
+| Assets | Integrity of three numeric inputs, calculation rules and availability message; no attendee record is stored. |
+| Trust boundaries | CLI arguments and editable spreadsheet cells are user-controlled; source and formulas are maintained locally. |
+| Attack surfaces | CLI parsing, spreadsheet cells/formulas and plain-text output. |
+| Likely misuse | Entering real attendee data, sharing the workbook publicly, or editing formulas and trusting stale results. |
 
 ### 7.2 Inspection
 
@@ -228,24 +247,23 @@ The re-test (the real output, or the T-cases run again and their results):
 
 | Area | What I inspected | Result | Evidence |
 | --- | --- | --- | --- |
-| Input / output handling | | | |
-| Injection or XSS | | | |
-| Permissions | | | |
-| Public sharing | | | |
-| Secrets | | | |
+| Input / output handling | Python parser and messages; Calc input/formula/output cells. | ok | Local Python and Calc T1–T8 runs; T8 names the invalid capacity. |
+| Injection or XSS | Ran a script-shaped string as capacity; it returned a validation error. | ok | DAST output in section 7.3; no HTML sink in presentation.py. |
+| Permissions | Local CLI and local spreadsheet; no account, service, database or external write permission. | n/a | Offline feature has no accounts or authorization system. |
+| Public sharing | No cloud app or public link was created. | n/a | Local workbook only; it is not published or shared. |
+| Secrets | Reviewed source/imports and repository for credentials; the feature uses none. | ok | No keys or external services; only standard-library imports. |
 
 ### 7.3 SAST, DAST and SCA
 
 | Kind | What it is, in my words | What I applied to this project | Result |
 | --- | --- | --- | --- |
-| SAST | | | |
-| DAST | | | |
-| SCA | | | |
+| SAST | SAST inspects source without running it to find unsafe constructs. | Inspected Python files for eval, exec, shell calls, HTML sinks and input/output flow. | None found; integer parsing precedes display. |
+| DAST | DAST feeds invalid or hostile input to the running app and checks behavior. | Ran local CLI with script-shaped capacity and negative confirmed count. | Script text returned ERROR; negative count returned INVALID. |
+| SCA | SCA reviews third-party dependencies for known vulnerabilities. | Inspected imports; all are Python standard library and no requirements file exists. | No third-party packages to audit (n/a). |
 
 ### 7.4 Agent tool permissions and prompt-injection exposure
 
-<!-- At least 30 words: what the coding assistant could read, run and change, and where text a
-     user types could reach a model as instructions. Write below this line -->
+The review assistant could read the four source files and criteria. The review request prohibited edits, and before/after git status was identical. This feature does not call a model, so CLI or spreadsheet text cannot become model instructions. A future AI feature would need to keep user text as data, restrict tools and protect credentials.
 
 ---
 
@@ -255,10 +273,10 @@ The re-test (the real output, or the T-cases run again and their results):
 
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | | |
-| Implementation | | |
-| Debugging | | |
-| Testing | | |
+| Setup | 6 | 2 |
+| Implementation | 9 | 6 |
+| Debugging | 0 | 3 |
+| Testing | 1 | 3 |
 
 ### 8.2 Comparison matrix
 
@@ -266,18 +284,18 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Test pass count | | | |
-| Customization | | | |
-| Maintainability | | | |
-| Security controls | | | |
-| Portability / versioning | | | |
-| Cost | | | |
+| Test pass count | 7/8 | 8/8 | Section 5: initial code T6 failed; Calc formulas matched all eight. |
+| Customization | Separate Python modules and messages. | Formulas visible and editable in cells. | Code structure in section 3; formulas in XLSX. |
+| Maintainability | Small modules and a repeatable unittest command. | Compact, but long formulas are harder to review. | Source files, tests, workbook formulas. |
+| Security controls | No external services, storage or third-party dependencies. | Local only; formula cells can be changed. | Section 7.2 and local workbook. |
+| Portability / versioning | Plain Python source with git history. | XLSX/CSV portable; formula separators can vary by locale. | .py files and Calc exports. |
+| Cost | Free Python runtime. | Free local Calc, no subscription. | No paid service or external package. |
 
 ### 8.3 My selection
 
-**Selected:** code-based / low-code
+**Selected:** code-based (provisional AI recommendation; student must confirm or replace)
 
-<!-- At least 40 words: why, for THIS feature, from the evidence above. Write below this line -->
+For this read-only check, the code version is the provisional recommendation because validation, decision logic and presentation are separate and all cases can be rerun with one standard-library command. Both versions calculated expected outputs except initial Python T6. Formulas are easy to inspect for a one-off organizer, while Python files are easier to review and version. This is an AI-prepared comparison, not the student’s final choice.
 
 ---
 
@@ -287,19 +305,21 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | | |
 | --- | --- |
-| Confirmed defects | |
-| Fixes | |
-| Remaining limitations | |
-| Residual security risks | |
+| Confirmed defects | T6 returned negative remaining availability; missing capacity raised TypeError. Both reproduced before fixes. |
+| Fixes | Planned for final commit: reject confirmed above capacity; turn missing input into readable ERROR. |
+| Remaining limitations | No real code or Calc desktop UI screenshot; Calc images are PDF renders; student reflection and selection need approval. |
+| Residual security risks | Users could edit workbook formulas or enter real attendee data against the fictional-data rule. |
 
 ### 9.2 Release decision
 
-**Decision:** Ready / Ready with conditions / Not ready
+**Decision:** Ready with conditions
 
 <!-- Keep one answer above. Ready is not allowed while a code-based case in section 5 is FAIL.
      Then at least 30 words: why, naming the findings or test cases it rests on. -->
 
 <!-- Write your justification below this line -->
+
+This is a provisional AI status, conditional on fixing T6 and the missing-capacity TypeError, then rerunning the suite. A real code screenshot and student-written reflection are still missing. The student must approve the implementation choice and release decision before submission.
 
 ---
 
@@ -313,7 +333,9 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 <!-- Write your reflection below this line -->
 
-**Next improvement:**
+**STUDENT MUST WRITE 150–200 WORDS HERE IN THEIR OWN WORDS.** Discuss the actual review, one incorrect suggestion, and what you personally verified; do not submit this reminder as the reflection.
+
+**Next improvement:** Add a smoke test that reopens the exported Calc file and checks the formulas. This is an AI suggestion for the student to confirm.
 
 ---
 
@@ -325,25 +347,25 @@ At least **two** complete exchanges.
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Codex desktop chat, 2026-12-13. |
+| Exact model | GPT-6; exact build not displayed. |
+| Prompt (summary) | Implement Event Seat Checker from the committed contract with separate Python validation, logic, output and CLI modules; standard library only. |
+| Output I used | AI supplied validation.py, logic.py, presentation.py, app.py and unittest scaffolding; two defects were reproduced. |
+| Problems I found in it | T6 and missing-input defects were confirmed; unsupported shell/XSS/exact-fit concerns were checked. |
+| Changes I made | No edits during the review; findings recorded for the final fixes. |
+| Verification sources | Identical before/after git status; unittest/CLI results and T3 in section 5. |
 
 ### 11.2 Exchange 2
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Codex desktop chat, 2026-12-13. |
+| Exact model | GPT-6; exact build not displayed. |
+| Prompt (summary) | Review the four Python files and acceptance criteria read-only. Do not modify, write, or change any file. Assess correctness, security, maintainability, testing and failure handling. Give five candidate findings with file or test evidence and label each confirmed, plausible or unsupported. |
+| Output I used | The assistant confirmed two defects: T6 exposes negative availability when confirmed attendees exceed capacity, and check(None, 3, 1) raises TypeError. Shell injection and XSS are unsupported for this plain CLI; T3 disproves the exact-fit concern. I checked these claims against the tests and source. No files changed during review. |
+| Problems I found in it | T6 and missing-input defects were confirmed; unsupported shell/XSS/exact-fit concerns were checked. |
+| Changes I made | No edits during the review; findings recorded for the final fixes. |
+| Verification sources | Identical before/after git status; unittest/CLI results and T3 in section 5. |
 
 ### 11.3 Checks I am keeping as FAIL or ERROR
 
@@ -351,4 +373,5 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| E1 | No genuine screenshot of the Python CLI was captured; native UI capture was unavailable. |
+| L16 | The required student-written reflection is not supplied by AI. |
