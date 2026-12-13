@@ -1,0 +1,79 @@
+diff --git a/week-13/app/src/availability.test.ts b/week-13/app/src/availability.test.ts
+index 92ef393..784ccf3 100644
+--- a/week-13/app/src/availability.test.ts
++++ b/week-13/app/src/availability.test.ts
+@@ -29,9 +29,18 @@ describe('Practice 12 contract cases', () => {
+       .toMatchObject({ isAvailable: false, reasonCode: 'invalid_time' });
+   });
+ 
+-  test('T5: 121 minutes is too_long', () => {
++  test('C3: 121 minutes is too_long and explains the 120-minute limit', () => {
+     expect(validateAndCheckAvailability({ ...base, start: '11:30', durationMinutes: '121' }))
+-      .toMatchObject({ isAvailable: false, reasonCode: 'too_long' });
++      .toMatchObject({
++        isAvailable: false,
++        reasonCode: 'too_long',
++        message: '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 or less.',
++      });
++  });
++
++  test('duration feedback repeats the duration entered above the limit', () => {
++    expect(validateAndCheckAvailability({ ...base, start: '11:30', durationMinutes: '125' }).message)
++      .toBe('125 minutes is too long: a booking can last at most 120 minutes. Choose 120 or less.');
+   });
+ 
+   test('T6: past start time', () => {
+diff --git a/week-13/app/src/availability.ts b/week-13/app/src/availability.ts
+index 0caaf38..f28dc66 100644
+--- a/week-13/app/src/availability.ts
++++ b/week-13/app/src/availability.ts
+@@ -42,7 +42,11 @@ export function checkAvailability(input: AvailabilityInput): AvailabilityResult
+   }
+ 
+   if (durationMinutes > 120) {
+-    return { isAvailable: false, reasonCode: 'too_long', message: 'A booking can last at most 120 minutes.' };
++    return {
++      isAvailable: false,
++      reasonCode: 'too_long',
++      message: durationMinutes + ' minutes is too long: a booking can last at most 120 minutes. Choose 120 or less.',
++    };
+   }
+ 
+   if (roomBlocked) {
+diff --git a/week-13/app/src/practice13-cases.test.ts b/week-13/app/src/practice13-cases.test.ts
+new file mode 100644
+index 0000000..f8efb11
+--- /dev/null
++++ b/week-13/app/src/practice13-cases.test.ts
+@@ -0,0 +1,31 @@
++import { describe, expect, test } from 'vitest';
++import { validateAndCheckAvailability } from './validation';
++import { ROOMS } from './rooms';
++
++const base = { now: '09:00', roomBlocked: false, bookings: ROOMS[0].bookings };
++const cases = [
++  ['C1', '11:30', '0', false, 'invalid_time'],
++  ['C2', '11:30', '120', false, 'available'],
++  ['C3', '11:30', '121', false, 'too_long'],
++  ['C4', '10:30', '60', false, 'overlap'],
++  ['C5', '11:30', '60', true, 'room_blocked'],
++  ['C6', '13:00', '60', false, 'available'],
++] as const;
++
++describe('Practice 13 C1-C7', () => {
++  test.each(cases)('%s', (id, start, durationMinutes, roomBlocked, expected) => {
++    const result = validateAndCheckAvailability({ ...base, start, durationMinutes, roomBlocked });
++    console.log(`${id}: ${JSON.stringify(result)}`);
++    expect(result.reasonCode).toBe(expected);
++  });
++
++  test('C7 bookings remain unchanged after C1-C6', () => {
++    const bookings = structuredClone(ROOMS[0].bookings);
++    const before = structuredClone(bookings);
++    for (const [, start, durationMinutes, roomBlocked] of cases) {
++      validateAndCheckAvailability({ ...base, bookings, start, durationMinutes, roomBlocked });
++    }
++    expect(bookings).toEqual(before);
++    console.log(`C7: unchanged ${JSON.stringify(bookings)}`);
++  });
++});

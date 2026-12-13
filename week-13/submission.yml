@@ -1,0 +1,67 @@
+# week-13/submission.yml — your declaration for this lab.
+#
+# Facts only. Every explanation goes in lab-report.md; nothing here repeats prose.
+# Fill every value. Check it before you push:
+#
+#     python tests/validate_submission.py
+#
+# The validator checks shape, never quality. A green run is the floor, not the grade.
+# If you cannot run Python, fill the file by hand against the comments — a malformed
+# file costs you nothing if the content is there.
+
+schema: 1
+week: "13"
+
+student:
+  name: "Sanzhar Sansyzbayev"
+  student_id: "24B030314"
+  github: "sanzhar700"
+
+assistant:
+  tool: "ChatGPT (Codex)"
+  model: "GPT-6; exact build not displayed"
+
+project:
+  starting_point: "week-12"
+  baseline_commit: "674e484"
+  language: "ts"
+
+workflow:
+  issues: ["#16", "#17"]
+  pull_request: "#18"
+  reviewer: "none assigned"
+  reviewed_pr: "none available"
+  decision: "no-merge"
+
+counts:
+  cases_pass: 7
+  findings: 3
+  findings_confirmed: 1
+
+checker:
+  # Numbers from YOUR last run of: python tests/check_workflow.py
+  # They must add up to the number of checks it runs (21).
+  # Report them as they came out.
+  # A FAIL you report and explain in lab-report.md costs you nothing extra. A hidden one costs the criterion.
+  pass: 14
+  fail: 7
+  error: 0
+  commit: "80783e9"
+  known_fails: [A1, L1, L4, L6, L7, L8, L13]
+
+review_findings:
+  # Three or more facts the workflow taught you. One line each, and each one names what it is
+  # about: a case (C1-C7), an issue (#4), a gate, a reviewer comment, or a file.
+  # Worthless:        "Code review is useful"
+  # Worth everything: "C2: my first fix used >= 120, so 120 minutes became too_long - the reviewer caught it"
+  - "C2 stays available at exactly 120 minutes; C3 is still too_long at 121 minutes."
+  - "C7 confirms B1 and B2 remain unchanged after C1-C6."
+  - "The reviewer gate is unmet because no reviewer was assigned, so the correct decision is NO MERGE."
+
+honesty:
+  not_self_approved: "yes"
+  reviewer_never_pushed: "yes"
+  booking_decisions_unchanged: "yes"
+  merged_only_through_gate: "yes"
+  outputs_unedited: "yes"
+  ai_usage_disclosed: "yes"
