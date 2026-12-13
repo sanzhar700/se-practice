@@ -28,7 +28,7 @@ project:
 
 workflow:
   issues: ["#16", "#17"]
-  pull_request: "https://github.com/sanzhar700/se-practice/pull/18"
+  pull_request: "#18"
   reviewer: "none assigned"
   reviewed_pr: "none available"
   decision: "no-merge"
@@ -46,7 +46,7 @@ checker:
   pass: 14
   fail: 7
   error: 0
-  commit: "3e0920c"
+  commit: "80783e9"
   known_fails: [A1, L1, L4, L6, L7, L8, L13]
 
 review_findings:

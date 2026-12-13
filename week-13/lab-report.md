@@ -19,8 +19,8 @@ Write GitHub's real issue and pull request numbers (`#4`, not "Issue 1") whereve
 | Stack (language, framework, test runner) | TypeScript, React, Vite, Vitest |
 | Test command | `cd week-13/app && npm test` |
 | My GitHub username | sanzhar700 |
-| My reviewer's GitHub username (reviews my PR) | |
-| The classmate whose PR I review (GitHub username) | |
+| My reviewer's GitHub username (reviews my PR) | None assigned |
+| The classmate whose PR I review (GitHub username) | None available; no classmate PR supplied |
 | AI chat for Parts 7–8 (tool) | ChatGPT (Codex) |
 | Its exact model (with its version, or `not displayed`) | GPT-6; exact build not displayed |
 
