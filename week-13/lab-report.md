@@ -337,7 +337,9 @@ Create a bounded task for the regression-test draft (Issue 2 in `evidence/issues
 `git log --oneline --graph -n 12` on `week-13`, after the decision:
 
 ```text
-* week-13 674e484 week-13: establish reproducible baseline
+* 6bb20e7 Document workflow checks and NO MERGE decision
+* 5972253 Prepare duration-feedback review package
+* 674e484 week-13: establish reproducible baseline
 ```
 
 ### 9.4 The evidence trace
