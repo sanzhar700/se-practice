@@ -11,9 +11,11 @@ class ValidationResult:
 
 
 def _whole_number(value: object, field: str) -> tuple[int | None, str]:
+    if isinstance(value, bool):
+        return None, f"{field} must be a whole number."
     try:
         parsed = int(value)
-    except ValueError:
+    except (ValueError, TypeError, OverflowError):
         return None, f"{field} must be a whole number."
     if isinstance(value, float) and not value.is_integer():
         return None, f"{field} must be a whole number."
@@ -33,7 +35,8 @@ def validate_inputs(capacity: object, confirmed: object, request: object) -> Val
         return ValidationResult(None, "INVALID", "Capacity must be from 1 to 500.")
     if current < 0:
         return ValidationResult(None, "INVALID", "Confirmed attendees cannot be negative.")
+    if current > cap:
+        return ValidationResult(None, "INVALID", "Confirmed attendees cannot exceed capacity.")
     if seats < 1 or seats > 4:
         return ValidationResult(None, "INVALID", "Request 1 to 4 seats.")
-    # Initial draft intentionally awaits review for the confirmed-attendee upper bound.
     return ValidationResult((cap, current, seats), "OK", "")

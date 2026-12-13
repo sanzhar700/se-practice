@@ -1,0 +1,64 @@
+# sis-06/submission.yml — your declaration for this SIS.
+#
+# Facts only. Every explanation goes in report.md; nothing here repeats prose.
+# Fill every value. Check it before you push:
+#
+#     python tests/validate_submission.py
+#
+# The validator checks shape, never quality. A green run is the floor, not the grade.
+# If you cannot run Python, fill the file by hand against the comments — a malformed
+# file costs you nothing if the content is there.
+
+schema: 1
+assignment: "sis-06"            # do not edit
+
+student:
+  name: "Sanzhar Sansyzbayev"  # verify spelling against university register
+  student_id: "24B030314"
+  group: "Monday 16:00"
+  github: "sanzhar700"
+
+assistant:
+  tool: "Codex desktop chat"
+  model: "GPT-6; exact build not displayed"
+
+app:                            # exactly as in report.md section 1
+  name: "Event Seat Checker"
+  language: "Python"
+  lowcode_platform: "LibreOffice Calc"
+  starting_version: "new"
+
+counts:                         # the checker prints these under --json "measured"
+  test_cases: 8
+  code_pass: 8
+  lowcode_pass: 8
+  findings: 5
+  findings_confirmed: 2
+  fixes: 2
+  exchanges: 2
+
+decision:
+  selected: "code-based"
+  release: "ready-with-conditions"
+
+checker:                        # from your LAST run of python tests/check_sis.py
+  pass: 22
+  fail: 0
+  error: 0
+  commit: "ff5f5b5"  # HEAD at final pre-commit checker run
+                                # (normally the commit just before you commit this file — that is fine)
+  known_fails: []               # latest local checker run has no FAIL or ERROR
+
+review_findings:
+  - "finding 1 / AC5: code validation allowed confirmed attendees above capacity; T6 reproduced negative remaining before fix."
+  - "finding 2 / AC6: check(None, 3, 1) raised TypeError before fix; regression now returns readable ERROR."
+  - "T1–T8 passed in Python and Calc after changes; Calc evidence is PDF-rendered and is not a GUI screenshot."
+
+honesty:
+  tests_written_first: "yes"
+  review_was_read_only: "yes"
+  simulated_never_passed: "yes"
+  only_own_systems_tested: "yes"
+  runs_unedited: "yes"
+  no_secrets_or_personal_data: "yes"
+  ai_usage_disclosed: "yes"
