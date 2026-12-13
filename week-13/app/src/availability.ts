@@ -42,7 +42,11 @@ export function checkAvailability(input: AvailabilityInput): AvailabilityResult 
   }
 
   if (durationMinutes > 120) {
-    return { isAvailable: false, reasonCode: 'too_long', message: 'A booking can last at most 120 minutes.' };
+    return {
+      isAvailable: false,
+      reasonCode: 'too_long',
+      message: durationMinutes + ' minutes is too long: a booking can last at most 120 minutes. Choose 120 or less.',
+    };
   }
 
   if (roomBlocked) {

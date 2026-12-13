@@ -29,9 +29,18 @@ describe('Practice 12 contract cases', () => {
       .toMatchObject({ isAvailable: false, reasonCode: 'invalid_time' });
   });
 
-  test('T5: 121 minutes is too_long', () => {
+  test('C3: 121 minutes is too_long and explains the 120-minute limit', () => {
     expect(validateAndCheckAvailability({ ...base, start: '11:30', durationMinutes: '121' }))
-      .toMatchObject({ isAvailable: false, reasonCode: 'too_long' });
+      .toMatchObject({
+        isAvailable: false,
+        reasonCode: 'too_long',
+        message: '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 or less.',
+      });
+  });
+
+  test('duration feedback repeats the duration entered above the limit', () => {
+    expect(validateAndCheckAvailability({ ...base, start: '11:30', durationMinutes: '125' }).message)
+      .toBe('125 minutes is too long: a booking can last at most 120 minutes. Choose 120 or less.');
   });
 
   test('T6: past start time', () => {
